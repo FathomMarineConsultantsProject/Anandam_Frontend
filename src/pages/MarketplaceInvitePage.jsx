@@ -36,12 +36,17 @@ const CHANNELS = [{ value: 'EMAIL', label: 'Email', Icon: Mail }, { value: 'WHAT
 const KNOW = ['I\'ve had sessions with them', 'WhatsApp', 'Text message', 'Friend or family', 'Worked together', 'Other'];
 const TONES = [{ value: 'WARM', label: 'Warm' }, { value: 'PROFESSIONAL', label: 'Professional' }, { value: 'SHIP', label: 'From the ship' }];
 const EMAIL_RE = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
-const baseOrigin = () => {
-  const explicit = String(import.meta.env.VITE_PUBLIC_APP_URL || '').trim();
-  // Configure a canonical production site to avoid sending localhost in public invitations.
-  return (explicit || window.location.origin).replace(/\/$/, '');
+// Public Anandam application URL. NEVER use the current browser origin or the
+// protected Git-preview Vercel deployment in invitations. The backend returns
+// only a relative signupPath, so every sharing channel uses this one public host.
+const PUBLIC_ANANDAM_ORIGIN = 'https://anandam-frontend-nine.vercel.app';
+const fullLink = path => {
+  const incoming = String(path || '').trim();
+  const signup = new URL(incoming || '/signup', PUBLIC_ANANDAM_ORIGIN);
+  // Preserve the backend referral token but force this public hostname even if
+  // an older API response unexpectedly contains a full/preview URL.
+  return `${PUBLIC_ANANDAM_ORIGIN}${signup.pathname}${signup.search}${signup.hash}`;
 };
-const fullLink = path => `${baseOrigin()}${path.startsWith('/') ? path : `/${path}`}`;
 const parseEmails = value => [...new Set(String(value).split(/[\s,;]+/).map(v => v.trim().toLowerCase()).filter(Boolean))];
 const addLink = (message, link) => `${String(message).trim()}\n\nJoin Anandam using my invitation link:\n${link}`;
 const composeUrl = ({ to = '', bcc = '', subject, body }) => {
