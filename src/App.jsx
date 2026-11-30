@@ -200,6 +200,24 @@ function RequireSiteAccess({
 
 
 /* =====================================================
+   MARKETPLACE INVITE ACCESS
+   All signed-in roles can open Invite after quick mood.
+   All other Marketplace tabs keep their site-access gate.
+   ===================================================== */
+function RequireMarketplaceOrInviteAccess({ children }) {
+  const location = useLocation();
+  const isInviteTab =
+    new URLSearchParams(location.search).get("tab") === "invite";
+
+  return isInviteTab ? (
+    <RequireAuth>{children}</RequireAuth>
+  ) : (
+    <RequireSiteAccess>{children}</RequireSiteAccess>
+  );
+}
+
+
+/* =====================================================
    AUTH + WELLBEING ENTRY ACCESS
 
    Active 30-day Anandam pass:
@@ -432,7 +450,10 @@ function MarketplaceRoleEntry() {
 
   if (
     user?.role ===
-      "PRACTITIONER" && new URLSearchParams(window.location.search).get("tab") !== "experiences"
+      "PRACTITIONER" &&
+      !["experiences", "invite"].includes(
+        new URLSearchParams(window.location.search).get("tab")
+      )
   ) {
     return (
       <Navigate
@@ -926,11 +947,11 @@ function AppRoutes() {
         <Route
           path="/marketplace"
           element={
-            <RequireSiteAccess>
+            <RequireMarketplaceOrInviteAccess>
               <AppLayout>
                 <MarketplaceRoleEntry />
               </AppLayout>
-            </RequireSiteAccess>
+            </RequireMarketplaceOrInviteAccess>
           }
         />
 

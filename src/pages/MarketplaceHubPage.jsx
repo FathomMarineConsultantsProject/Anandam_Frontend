@@ -4,6 +4,7 @@ import MarketplaceFamiliesPage from "./MarketplaceFamiliesPage";
 import MarketplaceProgrammesPage from "./MarketplaceProgrammesPage";
 import MarketplaceChildrenPage from "./MarketplaceChildrenPage";
 import MarketplaceExperiencesPage from "./MarketplaceExperiencesPage";
+import MarketplaceInvitePage from "./MarketplaceInvitePage";
 import "../styles/marketplaceFamilies.css";
 
 const TABS = [
@@ -14,6 +15,7 @@ const TABS = [
   ["programmes", "Programmes"],
   ["gifts", "Gifts"],
   ["community", "Community"],
+  ["invite", "Invite"],
 ];
 
 export default function MarketplaceHubPage() {
@@ -64,6 +66,8 @@ export default function MarketplaceHubPage() {
         <MarketplaceChildrenPage />
       ) : tab === "experiences" ? (
         <MarketplaceExperiencesPage embedded />
+      ) : tab === "invite" ? (
+        <MarketplaceInvitePage />
       ) : (
         <section className="fm-unavailable"><h2>{TABS.find(([value]) => value === tab)?.[1]}</h2>
           <p>This marketplace section is coming soon.</p></section>
