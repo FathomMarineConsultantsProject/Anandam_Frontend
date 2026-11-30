@@ -432,7 +432,7 @@ function MarketplaceRoleEntry() {
 
   if (
     user?.role ===
-      "PRACTITIONER"
+      "PRACTITIONER" && new URLSearchParams(window.location.search).get("tab") !== "experiences"
   ) {
     return (
       <Navigate

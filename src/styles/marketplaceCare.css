@@ -1,0 +1,74 @@
+/* Anandam Care landing page — scoped to .mk-care-page to protect profile, enquiry and other tabs. */
+.fm-marketplace-header{position:relative}
+.fm-marketplace-header .mk-care-list-practice{position:absolute;right:0;top:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border:1px solid #712e1e;border-radius:99px;background:#fff;color:#712e1e;font-size:13px;font-family:inherit;cursor:pointer}
+.mk-care-page{--mk-care-brown:#712e1e;--mk-care-muted:#60657c;--mk-care-ink:#0c1421;background:transparent!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important;min-height:0!important;display:block;color:var(--mk-care-ink);font-family:Roboto,Inter,system-ui,sans-serif}
+.mk-care-page *{box-sizing:border-box}
+.mk-care-search{max-width:1100px;margin:4px auto 24px}
+.mk-care-search form{background:#fff;min-height:72px;padding:9px 13px 9px 20px;border:1px solid #eee7dd;border-radius:45px;display:flex;align-items:center;gap:0;box-shadow:0 7px 14px #1a120f16}
+.mk-care-search-field{display:flex;flex-direction:column;min-width:0;flex:1;gap:5px;padding:0 23px;border-right:1px solid #e5e7eb}
+.mk-care-search-field:first-child{flex:1.2;padding-left:8px}.mk-care-search-field:nth-child(4){border-right:none}
+.mk-care-search-field strong{font-size:12px;line-height:14px;font-weight:700;color:#181d25}
+.mk-care-search-field input,.mk-care-search-field select{min-width:0;width:100%;padding:0;border:0;outline:0;min-height:22px;line-height:20px;background:transparent;color:#60657c;font:inherit;font-size:13px;text-overflow:ellipsis}
+.mk-care-search-field input::placeholder{color:#98a0ae}.mk-care-search-field select{cursor:pointer;appearance:none}
+.mk-care-search-date input{max-width:100%}.mk-care-search-submit{flex-shrink:0;width:46px;height:46px;border:0;border-radius:50%;background:var(--mk-care-brown);color:#fff;cursor:pointer;display:grid;place-items:center;margin-left:10px}
+.mk-care-search-submit:hover{background:#8b3522}
+.mk-care-hero{position:relative;width:100%;height:auto;aspect-ratio:1324 / 349;min-height:210px;border:1px solid #dfdbd4;border-radius:8px;overflow:hidden;background:#f1f3df}
+.mk-care-hero>img{width:100%;height:100%;object-fit:cover;object-position:center;position:absolute;inset:0;opacity:0;transition:opacity .7s ease}
+.mk-care-hero>img.active{opacity:1}
+.mk-care-hero-dots{position:absolute;left:17px;bottom:16px;display:flex;gap:5px;align-items:center}
+.mk-care-hero-dots button{display:block;width:9px;height:9px;border:none;border-radius:30px;background:#ffffff99;padding:0;cursor:pointer}
+.mk-care-hero-dots button.active{width:25px;background:#ffffffe8}
+.mk-care-hero-arrows{display:flex;gap:8px;position:absolute;right:16px;bottom:13px}
+.mk-care-hero-arrows button{width:31px;height:31px;display:grid;place-items:center;color:#fff;border:none;border-radius:50%;background:#17171350;font-size:24px;font-family:inherit;line-height:1;cursor:pointer}
+.mk-care-filter-chips{display:flex;gap:8px;overflow-x:auto;padding:19px 0 7px;scrollbar-width:thin}
+.mk-care-filter-chips button{white-space:nowrap;min-height:34px;flex-shrink:0;border:1px solid #dfe3e8;border-radius:7px;background:#fff;color:#69758b;padding:7px 15px;font:inherit;font-size:12px;cursor:pointer}
+.mk-care-filter-chips button.active{background:var(--mk-care-brown);border-color:var(--mk-care-brown);color:#fff}
+.mk-care-list{margin-top:36px}
+.mk-care-section-heading{display:flex;justify-content:space-between;align-items:center;gap:22px;margin:0 0 19px}
+.mk-care-section-heading h2{margin:0 0 6px;color:#111;font-size:clamp(22px,1.9vw,29px);line-height:1.25;font-weight:700;letter-spacing:-.02em}
+.mk-care-section-heading p{margin:0;color:#60657c;font-size:13px;line-height:1.5}
+.mk-care-list-actions{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.mk-care-lang-label{display:flex;align-items:center;gap:8px;font-size:12px;color:#60657c}
+.mk-care-lang-label select{border:1px solid #dedbd8;border-radius:7px;padding:8px 10px;background:#fff;color:#464b55;min-height:34px;max-width:160px}
+.mk-care-text-link{color:#712e1e;background:none;border:0;white-space:nowrap;font-size:13px;cursor:pointer;text-decoration:underline}
+.mk-care-search-note{font-size:12px;color:#60657c;margin:-5px 0 15px}
+.mk-care-practitioner-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 18px}
+.mk-care-card{min-width:0;overflow:hidden;background:transparent;border:0;border-radius:4px}
+.mk-care-card-open{display:block;width:100%;text-align:left;cursor:pointer;border:0;background:transparent;color:inherit;padding:0;font:inherit}
+.mk-care-card-open:focus-visible{outline:2px solid #712e1e;outline-offset:4px}
+.mk-care-card-image{display:block;position:relative;aspect-ratio:1.47/1;overflow:hidden;border-radius:8px;background:#ebe9e3}
+.mk-care-card-image>img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+.mk-care-card-open:hover .mk-care-card-image>img{transform:scale(1.04)}
+.mk-care-card-placeholder{width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,#ead9be,#c3af93);color:#6c4431;font-size:46px;font-weight:600}
+.mk-care-card-heart{position:absolute;right:9px;top:7px;font-size:17px;color:#83858a;text-shadow:0 1px 2px #fff}
+.mk-care-card-title-row{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0;margin-top:8px}
+.mk-care-card-title-row strong{font-size:13px;line-height:1.25;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#111827}
+.mk-care-card-rating{color:#e8a335;white-space:nowrap;font-size:12px}
+.mk-care-card-subtitle,.mk-care-card-languages{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:#677085;line-height:1.5}
+.mk-care-card-price{display:flex;gap:2px;align-items:baseline;margin-top:8px;border-top:1px solid #e8e1d7;padding-top:9px;min-height:32px}
+.mk-care-card-price b{font-size:13px;font-weight:700;color:#101828}.mk-care-card-price small{font-size:11px;color:#6e7a8d}
+.mk-care-feedback{grid-column:1/-1;border:1px solid #e5dccc;border-radius:10px;background:#fff;padding:32px;text-align:center;color:#667085}
+.mk-care-empty{display:flex;align-items:center;flex-direction:column;gap:10px}
+.mk-care-empty strong{color:#111827}.mk-care-empty p{margin:0;font-size:13px}
+.mk-care-empty button{border:1px solid #712e1e;background:#fff;border-radius:7px;color:#712e1e;padding:9px 15px;cursor:pointer}
+.mk-care-status-wrap{margin-bottom:22px}
+.mk-care-programmes{margin-top:56px}
+.mk-care-programme-cta{flex-shrink:0;border:0;border-radius:6px;background:var(--mk-care-brown);color:#fff;padding:12px 17px;font:inherit;font-size:13px;cursor:pointer}
+.mk-care-programme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.mk-care-programme-card{min-width:0;border:0;padding:0;text-align:left;background:transparent;cursor:pointer;color:#111827;font:inherit}
+.mk-care-programme-card img{width:100%;height:auto;aspect-ratio:2.5/1;display:block;object-fit:cover;border-radius:8px;background:#eee}
+.mk-care-programme-title{display:block;margin-top:10px;font-size:14px;font-weight:700;line-height:1.25}
+.mk-care-programme-desc{display:block;font-size:12px;color:#667085;line-height:1.45;margin:4px 0 10px}
+.mk-care-programme-link{display:block;border-top:1px solid #e8e1d7;padding-top:10px;color:var(--mk-care-brown);font-size:12px}
+.mk-care-promo-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:50px}
+.mk-care-promo{padding:clamp(22px,3vw,37px);border-radius:9px;min-height:310px;display:flex;flex-direction:column;align-items:flex-start}
+.mk-care-promo-cream{background:#f2e2cb}.mk-care-promo-blue{background:#dfebf3}
+.mk-care-promo small{color:#8b3522;font-size:11px}.mk-care-promo-blue small{color:#426783}
+.mk-care-promo h2{margin:7px 0;font-size:clamp(20px,2vw,28px);line-height:1.2;max-width:440px;color:#312d29}
+.mk-care-promo-blue h2{color:#274258}.mk-care-promo p{font-size:12px;line-height:1.45;color:#526374;max-width:500px}
+.mk-care-promo ul{padding-left:18px;margin:11px 0 24px;line-height:1.7;font-size:12px;color:#353a40}
+.mk-care-promo button{margin-top:auto;background:#712e1e;color:white;border:0;border-radius:6px;padding:11px 16px;cursor:pointer;font:inherit;font-size:12px}
+@media(max-width:1200px){.mk-care-practitioner-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.mk-care-search-field{padding:0 13px}}
+@media(max-width:940px){.mk-care-practitioner-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mk-care-section-heading{align-items:flex-start}.mk-care-list-actions{justify-content:flex-end}.mk-care-search form{padding:9px 12px}.mk-care-search-field{padding:0 10px}}
+@media(max-width:700px){.fm-marketplace-header .mk-care-list-practice{position:static;margin-top:13px}.mk-care-search form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 48px;border-radius:18px;min-height:0;padding:11px;gap:0}.mk-care-search-field{padding:11px 10px;border-right:0;border-bottom:1px solid #f0ebe5}.mk-care-search-field:nth-child(2),.mk-care-search-field:nth-child(4){border-bottom:0}.mk-care-search-submit{grid-column:3;grid-row:1/3;margin-left:4px;align-self:center}.mk-care-practitioner-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 13px}.mk-care-hero{min-height:170px;aspect-ratio:2.8/1}.mk-care-section-heading{flex-direction:column;gap:11px}.mk-care-list-actions{justify-content:flex-start}.mk-care-programme-grid{grid-template-columns:1fr 1fr;gap:14px}.mk-care-promo-grid{grid-template-columns:1fr}}
+@media(max-width:470px){.mk-care-search form{grid-template-columns:repeat(2,minmax(0,1fr))}.mk-care-search-field{padding:10px 9px;border-bottom:1px solid #f0ebe5!important}.mk-care-search-submit{grid-column:1/-1;grid-row:auto;margin:10px 0 0;width:100%;border-radius:9px;height:39px}.mk-care-hero{min-height:160px;aspect-ratio:2.3/1}.mk-care-practitioner-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 10px}.mk-care-card-title-row strong{font-size:12px}.mk-care-card-subtitle,.mk-care-card-languages{font-size:10px}.mk-care-programme-grid{grid-template-columns:1fr}.mk-care-programmes{margin-top:38px}.mk-care-promo-grid{margin-top:32px}}

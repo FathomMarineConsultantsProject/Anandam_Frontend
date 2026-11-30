@@ -1,0 +1,563 @@
+/* Bhagavad Gita section and reader. All selectors are scoped to bgita- so
+   existing Anandam marketplace/header/sidebar styles are untouched. */
+.bgita-section {
+  --bgita-ink: #19191d;
+  --bgita-muted: #626b80;
+  --bgita-brown: #71301e;
+  --bgita-border: #dfdfdf;
+  color: var(--bgita-ink);
+  width: 100%;
+  min-width: 0;
+  padding: 0 0 32px;
+  font-family: Roboto, Arial, sans-serif;
+}
+.bgita-section, .bgita-section *, .bgita-reader-page, .bgita-reader-page * { box-sizing: border-box; }
+.bgita-quote-panel {
+  position: relative;
+  width: 100%;
+  min-height: 365px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 46%, #fff2e3 0%, #f8e8d2 54%, #f1d7b7 100%);
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 34px 18px 38px;
+  isolation: isolate;
+}
+.bgita-quote-content {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 890px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.bgita-leaves {
+  position: absolute;
+  z-index: 0;
+  height: 100%;
+  width: min(24%, 285px);
+  object-fit: contain;
+  opacity: .81;
+  pointer-events: none;
+  user-select: none;
+}
+.bgita-leaves--left { left: -12px; top: 0; object-position: left center; }
+.bgita-leaves--right { right: -12px; top: 0; object-position: right center; }
+.bgita-lotus-row {
+  width: 176px;
+  height: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  margin-bottom: 10px;
+}
+.bgita-lotus-row span {
+  height: 1px;
+  flex: 1;
+  background: #d9b68b;
+}
+.bgita-lotus-row img { display: block; width: 32px; height: 25px; object-fit: contain; }
+.bgita-quote-panel h2 {
+  max-width: 620px;
+  font-size: clamp(19px, 1.7vw, 23px);
+  line-height: 1.24;
+  letter-spacing: -.02em;
+  font-weight: 600;
+  margin: 0 0 8px;
+  color: #2b211b;
+}
+.bgita-quote-description {
+  max-width: 600px;
+  margin: 0;
+  color: #765f53;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.bgita-sanskrit-verse {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  align-items: flex-start;
+  max-width: 760px;
+  margin: 29px 0 14px;
+  color: #583523;
+  font-family: "Noto Serif Devanagari", Mangal, "Nirmala UI", Georgia, serif;
+  font-size: clamp(21px, 2.4vw, 30px);
+  font-weight: 600;
+  line-height: 1.62;
+  text-align: center;
+}
+.bgita-quote-mark { font-size: 1.4em; line-height: 1.1; opacity: .65; }
+.bgita-translation {
+  color: #755848;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.6;
+  margin: 0 0 19px;
+}
+.bgita-at-sea-note {
+  width: min(100%, 860px);
+  border-radius: 9px;
+  background: #fff9f0;
+  padding: 13px 18px;
+  color: #4e3b2e;
+  font-size: 12px;
+  line-height: 1.6;
+  box-shadow: 0 1px 0 rgba(109, 74, 44, .035);
+  margin: 0;
+}
+.bgita-at-sea-note strong { font-weight: 700; }
+.bgita-path-title {
+  margin: 27px 0 14px;
+  color: #1d1d22;
+  font-size: clamp(19px, 1.5vw, 22px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.bgita-story-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 28px clamp(16px, 5%, 56px) 33px;
+  background: #fff;
+  border: 1px solid #dcdfe4;
+  border-radius: 17px;
+  text-align: center;
+}
+.bgita-main-illustration {
+  display: block;
+  width: min(100%, 350px);
+  height: 220px;
+  object-fit: contain;
+  margin: 0 auto 9px;
+}
+.bgita-story-panel h3 {
+  color: #1d2633;
+  margin: 0 0 7px;
+  font-size: clamp(18px, 1.5vw, 21px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.bgita-story-description {
+  color: #596780;
+  font-size: 13px;
+  line-height: 1.5;
+  max-width: 750px;
+  margin: 0 auto 15px;
+}
+.bgita-start-button {
+  appearance: none;
+  background: #72311e;
+  border: 1px solid #72311e;
+  border-radius: 6px;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 37px;
+  min-width: 140px;
+  padding: 9px 19px;
+  cursor: pointer;
+  transition: background .15s ease, transform .15s ease;
+}
+.bgita-start-button:hover, .bgita-complete-button:hover { background: #592516; }
+.bgita-start-button:active, .bgita-chapter-tile:active { transform: translateY(1px); }
+.bgita-start-button:focus-visible, .bgita-chapter-tile:focus-visible, .bgita-reader-page button:focus-visible, .bgita-reader-page a:focus-visible {
+  outline: 3px solid #d4a96a; outline-offset: 3px;
+}
+.bgita-chapter-grid {
+  width: 100%;
+  max-width: 1030px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 36px auto 0;
+}
+.bgita-chapter-tile {
+  min-width: 0;
+  min-height: 66px;
+  padding: 11px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: #f9f4eb;
+  color: #2b2726;
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+.bgita-chapter-tile:hover { background: #f5e7d4; border-color: #dbbc98; }
+.bgita-chapter-tile.is-complete { border-color: #b5cfaa; background: #f3f8ed; }
+.bgita-chapter-number {
+  color: #863923;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.bgita-chapter-label {
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.bgita-loading-note { color: #86624c; font-size: 12px; margin: 20px 0 0; }
+
+/* Reading page */
+.bgita-reader-page {
+  width: min(100%, 1200px);
+  margin: 0 auto;
+  padding: 30px 22px 80px;
+  font-family: Roboto, Arial, sans-serif;
+  color: #1f2733;
+}
+.bgita-reader-page a { text-decoration: none; }
+.bgita-back-link {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  color: #60657c;
+  font-size: 14px;
+  margin-bottom: 27px;
+}
+.bgita-back-link:hover, .bgita-reader-footer a:hover { color: #72311e; }
+.bgita-reader-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  color: #647080;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.bgita-reader-topline span:first-child { display: inline-flex; gap: 8px; align-items: center; }
+.bgita-reader-progress { height: 6px; width: 100%; background: #e9e3dc; border-radius: 6px; overflow: hidden; margin-bottom: 20px; }
+.bgita-reader-progress > span { display: block; height: 100%; background: #b88a42; border-radius: inherit; transition: width .2s ease; }
+.bgita-reader-card {
+  overflow: hidden;
+  border: 1px solid #dedcd9;
+  border-radius: 20px;
+  background: #fff;
+  padding: 0;
+  min-height: 200px;
+}
+.bgita-reader-hero {
+  background: linear-gradient(180deg, #fdf3e7 0%, #fff 97%);
+  padding: 43px 30px 19px;
+  text-align: center;
+}
+.bgita-reader-lotus { display: block; width: 38px; height: 32px; object-fit: contain; margin: 0 auto 12px; }
+.bgita-reader-eyebrow { color: #813c26; text-transform: uppercase; font-size: 12px; letter-spacing: .1em; font-weight: 600; margin: 0 0 10px; }
+.bgita-reader-hero h1 { max-width: 720px; font-size: clamp(28px, 4vw, 42px); line-height: 1.22; font-weight: 600; margin: 0 auto 12px; color: #32221b; }
+.bgita-reader-sanskrit-title { margin: 0 0 9px; color: #87553c; font-size: 14px; }
+.bgita-reader-theme { margin: 0 auto 8px; color: #667180; font-size: 14px; }
+.bgita-reader-art { display: block; width: min(100%, 410px); height: min(34vw, 245px); min-height: 150px; object-fit: contain; margin: 10px auto 0; }
+.bgita-reader-body { max-width: 880px; margin: 0 auto; padding: 19px 34px 30px; }
+.bgita-reader-intro { color: #666f7c; line-height: 1.7; font-size: 14px; text-align: center; border-bottom: 1px solid #eee8e1; padding-bottom: 29px; margin: 0 0 30px; }
+.bgita-story-section { margin-bottom: 33px; }
+.bgita-story-section h2 { color: #292d35; font-size: 21px; font-weight: 600; margin: 0 0 13px; }
+.bgita-story-section p { margin: 0 0 13px; color: #3d4550; font-size: 16px; line-height: 1.83; }
+.bgita-reflections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 38px; }
+.bgita-reflection-card { background: #f9f2e8; border: 1px solid #f0e5d7; border-radius: 12px; padding: 20px; }
+.bgita-reflection-card h2 { color: #70351f; font-size: 16px; margin: 0 0 10px; font-weight: 600; }
+.bgita-reflection-card p { color: #4b4d51; font-size: 14px; line-height: 1.6; margin: 0; }
+.bgita-reflection-card--sea { grid-column: 1 / -1; background: #fcf7ef; }
+.bgita-adaptation-note { font-size: 12px; color: #7c8791; line-height: 1.5; margin: 28px 0 0; text-align: center; }
+.bgita-reader-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-top: 1px solid #e8e3dc; margin: 0 34px; padding: 22px 0; }
+.bgita-reader-actions button, .bgita-reader-footer button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 39px; border-radius: 7px; padding: 10px 15px; font-family: inherit; font-size: 13px; cursor: pointer; }
+.bgita-outline-button { border: 1px solid #ddd6cc; color: #71301e; background: #fff; }
+.bgita-outline-button:hover:not(:disabled) { background: #fcf8f3; }
+.bgita-outline-button:disabled { opacity: .4; cursor: not-allowed; }
+.bgita-complete-button { border: 1px solid #72311e; color: #fff; background: #72311e; font-weight: 500; }
+.bgita-complete-button.is-complete { background: #f2f7ef; border-color: #aac5a0; color: #315f2a; }
+.bgita-complete-button.is-complete:hover { background: #e7f0e3; }
+.bgita-complete-button:disabled { opacity: .55; cursor: wait; }
+.bgita-reader-message { color: #306b31; font-size: 13px; text-align: center; padding: 0 20px 20px; margin: 0; }
+.bgita-reader-message.is-error { color: #a0271d; }
+.bgita-reader-error { padding: 40px; color: #a0271d; }
+.bgita-reader-error a { color: #71301e; text-decoration: underline; }
+.bgita-reader-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; }
+.bgita-reader-footer a, .bgita-reader-footer button { display: inline-flex; gap: 8px; align-items: center; color: #71301e; font-size: 13px; }
+.bgita-reader-footer button { border: 0; background: none; }
+
+@media (max-width: 960px) {
+  .bgita-chapter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bgita-leaves { width: 24%; opacity: .52; }
+  .bgita-quote-panel { min-height: 350px; }
+}
+@media (max-width: 640px) {
+  .bgita-quote-panel { min-height: 420px; padding: 30px 18px; }
+  .bgita-leaves { width: 28%; opacity: .24; }
+  .bgita-sanskrit-verse { font-size: 21px; gap: 5px; margin-top: 22px; }
+  .bgita-quote-panel h2 { font-size: 19px; }
+  .bgita-quote-description { font-size: 11px; }
+  .bgita-translation { font-size: 13px; }
+  .bgita-at-sea-note { font-size: 11px; }
+  .bgita-path-title { font-size: 18px; }
+  .bgita-story-panel { padding: 20px 13px 25px; }
+  .bgita-main-illustration { height: 190px; }
+  .bgita-story-description { font-size: 12px; }
+  .bgita-chapter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 25px; }
+  .bgita-chapter-tile { min-height: 75px; padding: 10px 6px; }
+  .bgita-chapter-label { font-size: 11px; }
+  .bgita-reader-page { padding: 20px 12px 55px; }
+  .bgita-reader-hero { padding: 30px 14px 12px; }
+  .bgita-reader-body { padding: 10px 18px 20px; }
+  .bgita-story-section p { font-size: 15px; }
+  .bgita-reflections { grid-template-columns: minmax(0, 1fr); }
+  .bgita-reflection-card--sea { grid-column: auto; }
+  .bgita-reader-actions { margin: 0 16px; }
+  .bgita-reader-actions button { flex: 1 1 auto; }
+  .bgita-reader-actions .bgita-complete-button { order: -1; flex: 1 1 100%; }
+  .bgita-reader-topline { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bgita-start-button, .bgita-chapter-tile, .bgita-reader-progress > span { transition: none; }
+}
+
+/* =============================================================
+   Figma-style story reader. This block affects only Bhagavad Gita.
+   Leaves the Children & Abode catalogue / banner styling intact.
+   ============================================================= */
+.bgita-reader-page {
+  position: fixed;
+  z-index: 120;
+  top: 64px;
+  bottom: 0;
+  left: 88px; /* Keep the Exit control clear of Anandam's fixed sidebar. */
+  right: 0;
+  width: auto;
+  height: calc(100dvh - 64px);
+  margin: 0;
+  padding: 14px 24px 18px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  background: #fbf9f6;
+  color: #1d2937;
+  font-family: Roboto, Arial, sans-serif;
+}
+.bgita-reader-page * { box-sizing: border-box; }
+.bgita-figma-reader-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: max(800px, calc(100dvh - 96px));
+  margin: 0 auto;
+  border-radius: 22px;
+  padding: 32px clamp(20px, 3vw, 48px) 76px;
+  overflow: hidden;
+  text-align: center;
+  background: #fff;
+}
+.bgita-reader-toolbar {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  color: #606b84;
+  font-size: 14px;
+}
+.bgita-reader-toolbar button { font: inherit; }
+.bgita-exit, .bgita-chapters-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: #606b84;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bgita-exit { justify-self: start; }
+.bgita-reader-chapter-label { justify-self: center; white-space: nowrap; }
+.bgita-menu-wrap { position: relative; justify-self: end; }
+.bgita-chapters-trigger:hover, .bgita-exit:hover { color: #712e1e; }
+.bgita-menu-up { transform: rotate(180deg); }
+.bgita-chapters-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 12px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(405px, calc(100vw - 38px));
+  max-height: min(68dvh, 570px);
+  overflow-y: auto;
+  padding: 7px;
+  border: 1px solid #e7e0d8;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 14px 34px #171b2a26;
+  text-align: left;
+}
+.bgita-chapters-menu button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 15px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #1b2432;
+  text-align: left;
+  cursor: pointer;
+}
+.bgita-chapters-menu button:hover, .bgita-chapters-menu button.is-active { background: #fbf4e9; }
+.bgita-chapters-menu button.is-active { color: #712e1e; }
+.bgita-chapters-menu button span { font-size: 12px; color: #68738b; }
+.bgita-chapters-menu button strong { font-size: 14px; line-height: 1.35; font-weight: 500; }
+.bgita-figma-reader-title {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 900px);
+  margin: 15px auto 28px;
+  color: #1c2631;
+  font-size: clamp(24px, 2vw, 30px);
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.bgita-figma-story-stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 820px);
+  margin: 0 auto;
+  isolation: isolate;
+}
+/* The original gold chakra is decorative, not the reading surface. */
+.bgita-figma-mandala {
+  position: absolute;
+  z-index: -1;
+  top: 2px;
+  left: 50%;
+  display: block;
+  width: min(390px, 82%);
+  height: auto;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  opacity: .12;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+.bgita-figma-story-art {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: min(100%, 405px);
+  height: 255px;
+  margin: 0 auto 17px;
+  object-fit: contain;
+  object-position: center;
+  pointer-events: none;
+}
+.bgita-figma-story-copy {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 735px);
+  margin: 0 auto;
+  padding: 0 4px;
+  text-align: center;
+}
+.bgita-figma-story-copy p {
+  max-width: 100%;
+  margin: 0 auto 14px;
+  color: #202c3b;
+  font-size: clamp(15px, 1.14vw, 17px);
+  font-weight: 400;
+  line-height: 1.7;
+  text-align: center;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.bgita-figma-story-copy p:last-child { margin-bottom: 0; }
+.bgita-figma-navigation {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  width: min(100%, 560px);
+  margin: 32px auto 24px;
+}
+.bgita-figma-navigation button, .bgita-figma-error button {
+  flex: 1 1 0;
+  min-height: 46px;
+  padding: 11px 24px;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bgita-figma-previous { border: 1px solid #712e1e; background: #fff; color: #712e1e; }
+.bgita-figma-previous:hover { background: #fff5f0; }
+.bgita-figma-next { border: 1px solid #712e1e; background: #712e1e; color: #fff; }
+.bgita-figma-next:hover { background: #592317; }
+.bgita-reader-flowers {
+  position: absolute;
+  z-index: 0;
+  bottom: -5px;
+  display: block;
+  width: clamp(100px, 12vw, 185px);
+  height: auto;
+  max-height: 290px;
+  object-fit: contain;
+  object-position: bottom center;
+  opacity: .86;
+  pointer-events: none;
+  user-select: none;
+}
+.bgita-reader-flowers--left { left: 8px; }
+.bgita-reader-flowers--right { right: 8px; }
+.bgita-figma-error { padding: 60px 8px; }
+.bgita-figma-error h1 { font-size: 26px; }
+.bgita-figma-error p { color: #60657c; }
+.bgita-figma-error button { margin-top: 20px; }
+.bgita-reader-page button:focus-visible { outline: 3px solid #c9a662; outline-offset: 2px; }
+
+@media (max-width: 1050px) {
+  .bgita-reader-page { left: 82px; padding: 10px 12px 14px; }
+  .bgita-figma-reader-card { padding: 25px 18px 65px; }
+  .bgita-figma-story-copy { width: min(100%, 660px); }
+  .bgita-reader-flowers { width: 115px; opacity: .62; }
+}
+@media (max-width: 760px) {
+  .bgita-reader-page { left: 0; top: 64px; height: calc(100dvh - 64px); padding: 8px; }
+  .bgita-figma-reader-card { padding: 20px 16px 75px; border-radius: 14px; min-height: calc(100dvh - 80px); }
+  .bgita-reader-toolbar { font-size: 12px; gap: 8px; }
+  .bgita-exit, .bgita-chapters-trigger { gap: 5px; }
+  .bgita-figma-reader-title { font-size: clamp(20px, 5vw, 25px); margin: 24px auto 20px; }
+  .bgita-figma-story-art { width: min(100%, 310px); height: 200px; margin-bottom: 16px; }
+  .bgita-figma-mandala { width: min(310px, 90%); opacity: .09; }
+  .bgita-figma-story-copy p { font-size: 15px; line-height: 1.7; }
+  .bgita-figma-navigation { margin-top: 25px; gap: 9px; }
+  .bgita-figma-navigation button { padding: 10px 6px; font-size: 12px; }
+  .bgita-reader-flowers { width: 90px; opacity: .36; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bgita-reader-page { scroll-behavior: auto; }
+}

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import BhagavadGitaSection from "../components/marketplace/BhagavadGitaSection";
+import BhagavadGitaReaderPage from "./BhagavadGitaReaderPage";
 import { CalendarDays, ChevronLeft, ChevronRight, Heart, MapPin, Search, X } from "lucide-react";
 import { getPublishedResortEvent, listPublishedResortEvents } from "../api/resortEventsPublicApi";
 import "../styles/marketplaceChildren.css";
@@ -73,7 +75,7 @@ function Details({ event, onClose }) {
   </div>;
 }
 
-export default function MarketplaceChildrenPage() {
+function ChildrenCataloguePage() {
   const [events, setEvents] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1 });
   const [loading, setLoading] = useState(true);
@@ -158,8 +160,19 @@ export default function MarketplaceChildrenPage() {
       {group.key === "OTHER" ? sectionCards(other) : byAge[group.key]?.length ? sectionCards(byAge[group.key]) : <p className="mc-state mc-empty">No upcoming published events for this age group yet.</p>}
     </section>)}
     {!loading && pagination.page < pagination.totalPages ? <div className="mc-more"><button type="button" disabled={loadingMore} onClick={more}>{loadingMore ? "Loading…" : "Load more children's events"}</button></div> : null}
+    <BhagavadGitaSection />
     {detail?.id && <Details event={detail} onClose={() => setDetail(null)} />}
     {detailLoading && <div className="mc-backdrop"><div className="mc-loading">Loading event details…</div></div>}
     {detailError && <div className="mc-error" role="alert">{detailError} <button type="button" onClick={() => setDetailError("")}>Dismiss</button></div>}
   </div>;
+}
+
+
+// Keep all existing Children & Abode APIs and listings unchanged.
+// The ?gita=1...18 reader lives in the existing /marketplace?tab=children
+// route, so App.jsx, login, the Marketplace hub and backend need no edits.
+export default function MarketplaceChildrenPage() {
+  const [params] = useSearchParams();
+  if (params.has("gita")) return <BhagavadGitaReaderPage />;
+  return <ChildrenCataloguePage />;
 }
