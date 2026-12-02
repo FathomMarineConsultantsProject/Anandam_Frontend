@@ -1,0 +1,25 @@
+.ppo-page { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; padding-bottom: 40px; }
+.ppo-card, .ppo-banner { background: #fff; border: 1px solid #d9d9d9; border-radius: 16px; padding: 22px 24px; }
+.ppo-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: #fff0e8; }
+.ppo-head { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.ppo-avatar { width: 104px; height: 104px; flex: none; border-radius: 12px; overflow: hidden; display: grid; place-items: center; background: #fff0e8; color: #8b3522; font-size: 36px; }
+.ppo-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.ppo-identity { flex: 1; min-width: 200px; }
+.ppo-identity h1 { margin: 0 0 4px; font-size: 28px; }
+.ppo-identity p { margin: 0 0 6px; color: #60657c; }
+.ppo-identity .ppo-status { color: #712e1e; font-size: 14px; overflow-wrap: anywhere; }
+.ppo-actions { display: flex; flex-direction: column; gap: 10px; }
+.ppo-secondary { border: 1px solid #8b3522; background: #fff; color: #8b3522; border-radius: 7px; min-height: 40px; padding: 0 20px; font: inherit; font-size: 14px; cursor: pointer; }
+.ppo-card h2 { margin: 0 0 4px; font-size: 20px; }
+.ppo-note { margin: 0 0 8px; color: #60657c; font-size: 13px; }
+.ppo-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 11px 0; border-bottom: 1px solid #eee; }
+.ppo-row:last-child { border-bottom: 0; }
+.ppo-row > span { color: #60657c; font-size: 14px; }
+.ppo-row > div { overflow-wrap: anywhere; white-space: pre-line; }
+.ppo-row ul { margin: 0; padding-left: 18px; white-space: normal; }
+.ppo-link { border: 0; background: none; padding: 0; color: #712e1e; font: inherit; text-decoration: underline; cursor: pointer; text-align: left; }
+
+@media (max-width: 620px) {
+  .ppo-row { grid-template-columns: 1fr; gap: 4px; }
+  .ppo-actions { width: 100%; }
+}

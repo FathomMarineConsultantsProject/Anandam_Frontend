@@ -7,6 +7,10 @@ export function getPractitionerOnboarding() {
   return apiRequest("/practitioner-onboarding");
 }
 
+export function getPractitionerPreview() {
+  return apiRequest("/practitioner-onboarding/preview");
+}
+
 export function savePractitionerBasicDetails(payload) {
   return apiRequest("/practitioner-onboarding/basic", {
     method: "PATCH",

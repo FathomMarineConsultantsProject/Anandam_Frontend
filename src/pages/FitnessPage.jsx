@@ -1174,7 +1174,7 @@ function YouTubeWorkoutPlayer({
 
               const code = Number(event?.data);
               let message =
-                "This workout video could not be played inside Anandam. Please try another workout.";
+                "This workout video could not be played inside Anandum. Please try another workout.";
 
               if (code === 101 || code === 150) {
                 message =
@@ -1655,7 +1655,7 @@ function VrSessionView({ workout, session, onBack, onComplete }) {
 
       <div className="fitness-detail-heading">
         <h1>{workout.title}</h1>
-        <p>Complete the VR workout without leaving the Anandam flow.</p>
+        <p>Complete the VR workout without leaving the Anandum flow.</p>
       </div>
 
       {error ? (

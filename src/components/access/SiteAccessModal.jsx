@@ -446,7 +446,7 @@ function SiteAccessModal() {
       user.name ||
       user.username ||
       user.email ||
-      "Anandam user";
+      "Anandum user";
 
 
     const requestedTokens =
@@ -457,19 +457,19 @@ function SiteAccessModal() {
 
 
     const subject =
-      `Anandam Token Request - ${username}`;
+      `Anandum Token Request - ${username}`;
 
 
     const body = [
       "Hello Fathom Marine Consultants,",
       "",
-      "I would like to request Anandam tokens.",
+      "I would like to request Anandum tokens.",
       "",
       `User: ${username}`,
       `Requested tokens: ${formatTokenAmount(
         requestedTokens
       )}`,
-      `Requested Anandam access: ${selectedDuration}`,
+      `Requested Anandum access: ${selectedDuration}`,
       "",
       "Please assist me with adding the required tokens to my account.",
       "",
@@ -561,7 +561,7 @@ function SiteAccessModal() {
         <h2
           id="site-access-title"
         >
-          Choose Anandam Access
+          Choose Anandum Access
         </h2>
 
 
@@ -976,7 +976,7 @@ function SiteAccessModal() {
                 !validSelection
               }
             >
-              Contact Anandam
+              Contact Anandum
             </button>
           )}
         </div>

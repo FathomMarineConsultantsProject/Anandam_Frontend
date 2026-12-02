@@ -53,31 +53,10 @@ import whatsappIcon from "../assets/dashboard/whatsapp.png";
 import wisdomIcon from "../assets/dashboard/wisdom.png";
 import journalIcon from "../assets/dashboard/journalicon.png";
 
-/* =====================================================
-   PROFILE AVATARS
-   ===================================================== */
-
-import avatar1 from "../assets/profile/avatar 1.png";
-import avatar2 from "../assets/profile/avatar 2.png";
-import avatar3 from "../assets/profile/avatar 3.png";
-import avatar4 from "../assets/profile/avatar 4.png";
-import avatar5 from "../assets/profile/avatar 5.png";
-import avatar6 from "../assets/profile/avatar 6.png";
-import avatar7 from "../assets/profile/avatar 7.png";
-import avatar8 from "../assets/profile/avatar 8.png";
+import { getStoredAuthUser } from "../api/authApi";
+import { getPresetAvatar } from "../utils/avatar";
 
 import "../styles/dashboard.css";
-
-const AVATAR_MAP = {
-  1: avatar1,
-  2: avatar2,
-  3: avatar3,
-  4: avatar4,
-  5: avatar5,
-  6: avatar6,
-  7: avatar7,
-  8: avatar8,
-};
 
 /* =====================================================
    TOOLKIT DATA
@@ -236,16 +215,21 @@ function getFirstName(fullName = "") {
 
 function resolveAvatar(profile) {
   if (
-    profile?.avatarMode !== "AVATAR" ||
-    !profile?.avatarId
+    profile?.avatarMode === "AVATAR" &&
+    profile?.avatarId
   ) {
-    return null;
+    return getPresetAvatar(profile.avatarId);
   }
 
-  const number = String(profile.avatarId).match(/\d+/)?.[0];
-
-  return AVATAR_MAP[number] || null;
+  // Practitioners may have an uploaded photo.
+  return profile?.profileImage || null;
 }
+
+const ROLE_LABELS = {
+  PRACTITIONER: "Practitioner",
+  RESORT_OWNER: "Resort owner",
+  SUPER_ADMIN: "Administrator",
+};
 
 function calculateDaysAtSea(contractStart) {
   if (!contractStart) {
@@ -556,10 +540,19 @@ function DashboardPage() {
   }, []);
 
   const dashboardData = useMemo(() => {
+    const storedUser = getStoredAuthUser();
+    const role = profile?.role ?? storedUser?.role;
+    const roleLabel = ROLE_LABELS[role] || null;
+
+    // Seafarer defaults apply to seafarer (USER) accounts only.
     const fullName =
-      profile?.fullName || "Captain";
+      profile?.fullName ||
+      (roleLabel
+        ? storedUser?.fullName || "there"
+        : "Captain");
 
     return {
+      roleLabel,
       fullName,
       firstName: getFirstName(fullName),
       initials: getInitials(fullName),
@@ -627,7 +620,9 @@ function DashboardPage() {
   function handleExportReport() {
     const rows = [
       ["Name", dashboardData.fullName],
-      ["Vessel", dashboardData.vessel],
+      ...(dashboardData.roleLabel
+        ? []
+        : [["Vessel", dashboardData.vessel]]),
       [
         "Mood Score",
         formatMoodScore(
@@ -644,14 +639,18 @@ function DashboardPage() {
         "Activities Today",
         wellness.activities,
       ],
-      [
-        "Contract Progress",
-        `${dashboardData.contractProgress}%`,
-      ],
-      [
-        "Days at Sea",
-        dashboardData.daysAtSea ?? "",
-      ],
+      ...(dashboardData.roleLabel
+        ? []
+        : [
+            [
+              "Contract Progress",
+              `${dashboardData.contractProgress}%`,
+            ],
+            [
+              "Days at Sea",
+              dashboardData.daysAtSea ?? "",
+            ],
+          ]),
     ];
 
     const csv = rows
@@ -743,8 +742,8 @@ function DashboardPage() {
               </h2>
 
               <p>
-                Voyage -{" "}
-                {dashboardData.vessel}
+                {dashboardData.roleLabel ||
+                  `Voyage - ${dashboardData.vessel}`}
               </p>
             </div>
           </div>

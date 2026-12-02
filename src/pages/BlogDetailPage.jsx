@@ -64,7 +64,7 @@ function ShareModal({ blog, onClose }) {
     if (!shareUrl) return;
 
     const encodedUrl = encodeURIComponent(shareUrl);
-    const encodedTitle = encodeURIComponent(blog?.title || "Anandam blog");
+    const encodedTitle = encodeURIComponent(blog?.title || "Anandum blog");
 
     const urls = {
       x: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`,

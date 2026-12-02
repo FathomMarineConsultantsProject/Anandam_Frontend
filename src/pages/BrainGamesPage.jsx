@@ -1568,7 +1568,7 @@ function TicTacToeGame({ onBack }) {
 
           <div className="tictactoe-turn">
 
-            <span>{turn === "player" ? "YOUR TURN" : "ANANDAM'S TURN"}</span>
+            <span>{turn === "player" ? "YOUR TURN" : "ANANDUM'S TURN"}</span>
 
             <img
 

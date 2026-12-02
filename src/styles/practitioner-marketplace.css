@@ -931,6 +931,10 @@
   border-radius: 7px;
   color: var(--pr-primary);
   font-size: 13px;
+  padding: 0 12px;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 /* =====================================================

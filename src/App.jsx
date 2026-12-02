@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+
 import {
   BrowserRouter,
   Routes,
@@ -49,6 +51,9 @@ import VideoCallRoomPage from "./pages/VideoCallRoomPage";
 import PractitionerOnboardingPage from "./pages/PractitionerOnboardingPage";
 import ResortOnboardingEntry from "./pages/ResortOnboardingEntry";
 import MyPropertiesPage from "./pages/MyPropertiesPage";
+
+import PractitionerOwnProfilePage from "./pages/PractitionerOwnProfilePage";
+import AdminPractitionersPage from "./pages/AdminPractitionersPage";
 
 import AppLayout from "./components/layout/AppLayout";
 
@@ -119,6 +124,7 @@ import {
   isAuthenticated,
   getStoredToken,
   getStoredUser,
+  clearAccountSessionState,
 } from "./utils/storage";
 
 import {
@@ -471,6 +477,74 @@ function MarketplaceRoleEntry() {
 
 
 /* =====================================================
+   ROLE-AWARE PROFILE
+   A practitioner's own profile is not behind site access.
+   ===================================================== */
+
+function ProfileEntry() {
+  if (getStoredAuthUser()?.role === "PRACTITIONER") {
+    return (
+      <RequireAuth>
+        <PractitionerOwnProfilePage />
+      </RequireAuth>
+    );
+  }
+
+  return (
+    <RequireSiteAccess>
+      <ProfilePage />
+    </RequireSiteAccess>
+  );
+}
+
+
+/* UI guard only. The API enforces the SUPER_ADMIN role. */
+function RequireSuperAdmin({ children }) {
+  if (!getStoredToken()) {
+    return <Navigate to="/login" replace />;
+  }
+  if (!hasCompletedMoodGate()) {
+    return <Navigate to="/mood-quick" replace />;
+  }
+  if (getStoredAuthUser()?.role !== "SUPER_ADMIN") {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return children;
+}
+
+
+/* Another tab signed out or switched account: drop this tab's state. */
+function useAccountSync() {
+  useEffect(() => {
+    function handleStorage(event) {
+      if (event.key !== "anandam_auth_user") {
+        return;
+      }
+
+      const readId = (value) => {
+        try {
+          return JSON.parse(value || "null")?.id ?? null;
+        } catch {
+          return null;
+        }
+      };
+
+      const previousId = readId(event.oldValue);
+
+      // Signing in replaces the value in two steps (remove, then set).
+      if (previousId && previousId !== readId(event.newValue)) {
+        clearAccountSessionState();
+        window.location.reload();
+      }
+    }
+
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+}
+
+
+/* =====================================================
    ROUTES
    ===================================================== */
 
@@ -493,6 +567,8 @@ function RequireResortOwner({ children }) {
 }
 
 function AppRoutes() {
+  useAccountSync();
+
   return (
     <>
       <WellnessReminder />
@@ -677,9 +753,29 @@ function AppRoutes() {
         <Route
           path="/app/profile"
           element={
-            <RequireSiteAccess>
-              <ProfilePage />
-            </RequireSiteAccess>
+            <ProfileEntry />
+          }
+        />
+
+        <Route
+          path="/practitioner/profile/preview"
+          element={
+            <RequirePractitioner>
+              <AppLayout>
+                <PractitionerProfilePage preview />
+              </AppLayout>
+            </RequirePractitioner>
+          }
+        />
+
+        <Route
+          path="/admin/practitioners"
+          element={
+            <RequireSuperAdmin>
+              <AppLayout>
+                <AdminPractitionersPage />
+              </AppLayout>
+            </RequireSuperAdmin>
           }
         />
 

@@ -17,6 +17,8 @@ import {
 } from "../api/client";
 
 import { saveAuthSession } from "../utils/storage";
+import { getPresetAvatar } from "../utils/avatar";
+import { parseAvatarNumber } from "../utils/avatarId";
 
 import backgroundWave from "../assets/landing/about-wave.png";
 
@@ -119,16 +121,6 @@ function getInitials(fullName = "") {
   );
 }
 
-function getAvatarById(avatarId) {
-  return (
-    AVATARS.find(
-      (avatar) =>
-        String(avatar.id) ===
-        String(avatarId)
-    )?.src || null
-  );
-}
-
 function toDateInputValue(value) {
   if (!value) return "";
 
@@ -225,7 +217,10 @@ function buildForm(profile) {
 
     avatarId:
       profile?.avatarId
-        ? String(profile.avatarId)
+        ? String(
+            parseAvatarNumber(profile.avatarId) ??
+              profile.avatarId
+          )
         : null,
   };
 }
@@ -1097,7 +1092,7 @@ function ProfilePage() {
     profile?.avatarMode ===
       "AVATAR" &&
     profile?.avatarId
-      ? getAvatarById(
+      ? getPresetAvatar(
           profile.avatarId
         )
       : null;
@@ -1106,7 +1101,7 @@ function ProfilePage() {
     form.avatarMode ===
       "AVATAR" &&
     form.avatarId
-      ? getAvatarById(
+      ? getPresetAvatar(
           form.avatarId
         )
       : null;

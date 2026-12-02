@@ -873,7 +873,7 @@ function LockedMaritimeResult({
           src={
             tokenCoin
           }
-          alt="Anandam token"
+          alt="Anandum token"
         />
 
         <h2>

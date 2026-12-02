@@ -148,7 +148,7 @@ function ChildrenCataloguePage() {
     </form>
     <div className="mc-hero">
       {heroSlides.length ? <img src={heroSlides[hero]} alt="Children's wellbeing activities" />
-        : <div className="mc-hero-fallback"><h2>Thoughtful experiences for children</h2><p>Discover upcoming activities from published Anandam hosts.</p></div>}
+        : <div className="mc-hero-fallback"><h2>Thoughtful experiences for children</h2><p>Discover upcoming activities from published Anandum hosts.</p></div>}
       {heroSlides.length > 1 ? <><div className="mc-hero-dots">{heroSlides.map((_, i) => <button key={i} type="button" className={hero === i ? "active" : ""} onClick={() => setHero(i)} aria-label={`Show illustration ${i + 1}`}/>)}</div>
         <div className="mc-hero-arrows"><button type="button" aria-label="Previous image" onClick={() => setHero((hero - 1 + heroSlides.length) % heroSlides.length)}><ChevronLeft size={17}/></button><button type="button" aria-label="Next image" onClick={() => setHero((hero + 1) % heroSlides.length)}><ChevronRight size={17}/></button></div></> : null}
     </div>

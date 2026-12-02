@@ -7,38 +7,40 @@ import {
 } from "../api/practitionerMarketplaceApi";
 import MarketplaceIcon from "../components/marketplace/MarketplaceIcon";
 import PractitionerSessionCard from "../components/practitioner/PractitionerSessionCard";
+import { getPractitionerImage } from "../utils/avatar";
+import { describePractitionerStatus, formatSessionPrice } from "../utils/practitionerDisplay";
 import "../styles/marketplace.css";
 import "../styles/practitioner-marketplace.css";
 
 const CATEGORIES = ["All", "Mental Health", "Counselling", "Physical Wellness", "Nutrition", "Yoga & Mindfulness"];
 
-function OwnProfileCard({ practitioner }) {
+function OwnProfileCard({ practitioner, onPreview }) {
+  const image = getPractitionerImage(practitioner);
   const name = practitioner?.user?.fullName || "Practitioner";
   const specialties = (practitioner?.specialties || [])
     .map((item) => item?.specialty?.name || item?.name)
     .filter(Boolean)
     .slice(0, 3);
-  const price = practitioner?.sessionPrice != null
-    ? `₹${Number(practitioner.sessionPrice).toLocaleString("en-IN")} / session`
-    : "Contact for fee";
+  const amount = formatSessionPrice(practitioner?.sessionPrice, practitioner?.currency);
+  const price = amount ? `${amount} / session` : "Contact for fee";
 
   return (
     <article className="mk-practitioner-card pr-own-profile-card">
       <div className="mk-card-head">
         <div className="mk-avatar-lg">
-          {practitioner?.profileImageUrl ? <img src={practitioner.profileImageUrl} alt={name} /> : name[0]}
+          {image ? <img src={image} alt={name} /> : name[0]}
         </div>
         <div className="mk-card-identity">
           <h2>{name}</h2>
           <p>{practitioner?.professionalTitle || practitioner?.practitionerType || "Practitioner"}</p>
-          <div className="mk-rating"><span className="mk-stars">★★★★★</span><span className="mk-rating-value">4.5</span></div>
+          <p>{describePractitionerStatus(practitioner)}</p>
         </div>
       </div>
 
       <div className="mk-card-meta">
         <div className="mk-card-meta-item">
           <MarketplaceIcon name="location" />
-          <span>Location: <strong>{practitioner?.user?.homeCountry || "—"}</strong></span>
+          <span>Location: <strong>{practitioner?.location || "—"}</strong></span>
         </div>
         <div className="mk-card-meta-item">
           <MarketplaceIcon name="speak" />
@@ -57,7 +59,7 @@ function OwnProfileCard({ practitioner }) {
 
       <div className="mk-card-footer">
         <strong>{price}</strong>
-        <span className="pr-profile-preview-label">Your public profile</span>
+        <button type="button" className="pr-profile-preview-label" onClick={onPreview}>Your public profile</button>
       </div>
     </article>
   );
@@ -147,7 +149,7 @@ export default function PractitionerMarketplacePage({ initialProfile = null }) {
           )}
 
           <div className="mk-practitioner-grid pr-own-profile-grid">
-            {profile && <OwnProfileCard practitioner={profile} />}
+            {profile && <OwnProfileCard practitioner={profile} onPreview={() => navigate("/practitioner/profile/preview")} />}
           </div>
         </>
       )}

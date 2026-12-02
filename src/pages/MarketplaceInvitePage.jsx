@@ -48,7 +48,7 @@ const fullLink = path => {
   return `${PUBLIC_ANANDAM_ORIGIN}${signup.pathname}${signup.search}${signup.hash}`;
 };
 const parseEmails = value => [...new Set(String(value).split(/[\s,;]+/).map(v => v.trim().toLowerCase()).filter(Boolean))];
-const addLink = (message, link) => `${String(message).trim()}\n\nJoin Anandam using my invitation link:\n${link}`;
+const addLink = (message, link) => `${String(message).trim()}\n\nJoin Anandum using my invitation link:\n${link}`;
 const composeUrl = ({ to = '', bcc = '', subject, body }) => {
   const p = new URLSearchParams({ view: 'cm', fs: '1', tf: '1', su: subject, body });
   if (to) p.set('to', to);
@@ -59,9 +59,9 @@ function scriptFor(tone, name, kind, inviterName = 'I') {
   const target = name?.trim() || 'there';
   const who = kind === 'PRACTITIONER' ? 'your counselling, coaching or wellbeing work' : kind === 'RESORT' ? 'your wonderful stays and wellness experiences' : kind === 'SEAFARER' ? 'your life and work at sea' : 'you and the family';
   switch (tone) {
-    case 'PROFESSIONAL': return `Hello ${target},\n\nI would like to invite you to join ANANDAM, a wellness marketplace connecting seafarers, families, practitioners and places. I believe ${who} would be a great fit for our community.\n\nPlease consider joining through my personal invitation link below.\n\nBest regards,\n${inviterName}`;
-    case 'SHIP': return `Ahoy ${target}!\n\nGreetings from the ship. Between watches and port calls, we all need good people and places to turn to. I'd love to have you aboard ANANDAM, where crews and their families can connect with support wherever they are.\n\nCome join us using the link below. Fair winds!\n${inviterName}`;
-    default: return `Hi ${target}!\n\nI thought of you because ${who} could really help someone in our seafaring community. I've found ANANDAM, a friendly place for crews, families and wellbeing support.\n\nIt would mean a lot if you joined us. It's free to create an account, and I'd be happy to see you there.\n\nWarmly,\n${inviterName}`;
+    case 'PROFESSIONAL': return `Hello ${target},\n\nI would like to invite you to join ANANDUM, a wellness marketplace connecting seafarers, families, practitioners and places. I believe ${who} would be a great fit for our community.\n\nPlease consider joining through my personal invitation link below.\n\nBest regards,\n${inviterName}`;
+    case 'SHIP': return `Ahoy ${target}!\n\nGreetings from the ship. Between watches and port calls, we all need good people and places to turn to. I'd love to have you aboard ANANDUM, where crews and their families can connect with support wherever they are.\n\nCome join us using the link below. Fair winds!\n${inviterName}`;
+    default: return `Hi ${target}!\n\nI thought of you because ${who} could really help someone in our seafaring community. I've found ANANDUM, a friendly place for crews, families and wellbeing support.\n\nIt would mean a lot if you joined us. It's free to create an account, and I'd be happy to see you there.\n\nWarmly,\n${inviterName}`;
   }
 }
 function Field({ label, required, children }) { return <label className="ai-field"><span>{label}{required && <b> *</b>}</span>{children}</label>; }
@@ -137,7 +137,7 @@ export default function MarketplaceInvitePage() {
     setError(''); setFeedback('');
   };
   const setToneValue = value => { setTone(value); setMessage(scriptFor(value, recipientName, kind, senderName)); };
-  const subject = `${senderName} invited you to ANANDAM`;
+  const subject = `${senderName} invited you to ANANDUM`;
   const openExternal = (popup, url) => {
     if (popup && !popup.closed) { try { popup.location.href = url; return true; } catch { /* browser preference */ } }
     // Don't silently navigate away from the filled form if the browser blocked popups.
@@ -179,7 +179,7 @@ export default function MarketplaceInvitePage() {
     const popup = window.open('', '_blank');
     setBulkLoading(true);
     try {
-      const bulkMsg = `Hello,\n\nI'd love to invite you to join ANANDAM—a wellness community for seafarers, families, practitioners, resorts and retreats. I thought it might be useful to you.\n\nCreate your free account using my invitation link below.\n\nWarm regards,\n${senderName}`;
+      const bulkMsg = `Hello,\n\nI'd love to invite you to join ANANDUM—a wellness community for seafarers, families, practitioners, resorts and retreats. I thought it might be useful to you.\n\nCreate your free account using my invitation link below.\n\nWarm regards,\n${senderName}`;
       const response = await invitationsApi.bulk({ emails: bulkEmails, message: bulkMsg });
       const url = composeUrl({ bcc: bulkEmails.join(','), subject, body: addLink(bulkMsg, fullLink(response.signupPath)) });
       const opened = openExternal(popup, url);
@@ -208,7 +208,7 @@ export default function MarketplaceInvitePage() {
     catch (e) { setInboxError(e?.message || 'Could not accept this invitation.'); }
     finally { setPendingAccept(''); }
   };
-  return <main className="ai-page" aria-label="Invite to Anandam">
+  return <main className="ai-page" aria-label="Invite to Anandum">
     <section className="ai-hero">
       <div className="ai-hero-copy"><h1>Bring Your Crew, Your Family And The People Who Help You</h1>
         <p>Seafarers, families and crews know who really helps. Invite a crewmate or family member, a counsellor, yoga teacher, fitness coach, or the homestay, resort or ashram you love.</p>
@@ -281,13 +281,13 @@ export default function MarketplaceInvitePage() {
         </form>
         <aside className="ai-preview-panel">
           <div className="ai-preview-toggle"><Choice active={previewType === 'EMAIL'} onClick={() => setPreviewType('EMAIL')}>Email</Choice><Choice active={previewType === 'MESSAGE'} onClick={() => setPreviewType('MESSAGE')}>Chat message</Choice></div>
-          <h3>Seafarers would love to book you</h3>{previewType === 'EMAIL' ? <div className="ai-email-heading"><p>From: {senderName} via ANANDAM</p><p>Subject: {subject}</p></div> : <p className="ai-chat-heading">Message preview · {senderName}</p>}
+          <h3>Seafarers would love to book you</h3>{previewType === 'EMAIL' ? <div className="ai-email-heading"><p>From: {senderName} via ANANDUM</p><p>Subject: {subject}</p></div> : <p className="ai-chat-heading">Message preview · {senderName}</p>}
           <img className="ai-preview-beach" src={beachArt} alt="Peaceful seaside beach" />
           <h3>{kind === 'PRACTITIONER' ? 'Seafarers would love to book you' : kind === 'RESORT' ? 'Share your wonderful stay with seafarers' : 'Bring the people who matter together'}</h3>
           <p className="ai-message-preview">{message || 'Your personal message will appear here.'}</p>
           <div className="ai-preview-accept-guide">
             <strong>Received an invitation?</strong>
-            <p>Already on ANANDAM? Open your invitations below and select <b>Accept invitation</b> on the invitation sent to you. If you are new, open the signup link you received to create an account.</p>
+            <p>Already on ANANDUM? Open your invitations below and select <b>Accept invitation</b> on the invitation sent to you. If you are new, open the signup link you received to create an account.</p>
             <button type="button" className="ai-primary ai-preview-inbox-button" onClick={viewReceivedInvitations}>
               <Inbox size={16} /> View &amp; accept invitation
             </button>
@@ -296,7 +296,7 @@ export default function MarketplaceInvitePage() {
         </aside>
       </div>
     </section>
-    <section className="ai-link-box"><div><h2>Or Share Your Personal Invite Link</h2><p>Anyone who joins using this link will land on the Anandam signup page, where they can choose their account type.</p></div>
+    <section className="ai-link-box"><div><h2>Or Share Your Personal Invite Link</h2><p>Anyone who joins using this link will land on the Anandum signup page, where they can choose their account type.</p></div>
       <div className="ai-link-row"><input type="text" aria-label="Personal invitation link" readOnly value={link || (linkError ? linkError : 'Loading your invitation link…')} onFocus={e => e.target.select()}/><button className="ai-primary" type="button" onClick={copyLink} disabled={!link}><Copy size={15}/> Copy link</button></div>
     </section>
     <section className="ai-bulk-box" ref={bulkRef}><div><h2>Invite Many At Once</h2><p>For fleet welfare teams, crew networks and family groups. Add up to 50 email addresses. Your Gmail message will put everyone in BCC.</p><p className="ai-muted">No message is sent until you press Send in Gmail.</p></div>
@@ -306,13 +306,13 @@ export default function MarketplaceInvitePage() {
         {fallbackUrl && <a className="ai-external-link" href={fallbackUrl} target="_blank" rel="noopener noreferrer">Open Gmail compose <ExternalLink size={15}/></a>}
       </div>
     </section>
-    <section className="ai-inbox" ref={inboxRef}><div className="ai-section-heading ai-inbox-title"><div><h2>Invitations For You</h2><p>Already have an Anandam account? Accept invitations sent to your registered email here.</p></div><button type="button" onClick={refreshInbox} className="ai-outline">Refresh inbox</button></div>
+    <section className="ai-inbox" ref={inboxRef}><div className="ai-section-heading ai-inbox-title"><div><h2>Invitations For You</h2><p>Already have an Anandum account? Accept invitations sent to your registered email here.</p></div><button type="button" onClick={refreshInbox} className="ai-outline">Refresh inbox</button></div>
       {inboxError && <p className="ai-alert ai-error" role="alert">{inboxError}</p>}
-      {inboxLoading ? <p className="ai-muted">Loading invitations…</p> : inbox.length ? <div className="ai-inbox-grid">{inbox.map(item => <article key={item.id} className="ai-inbox-item"><div><strong>{item.senderName} invited you</strong><small>{new Date(item.createdAt).toLocaleDateString('en-IN')}</small></div><p>{item.message}</p><span className="ai-status">{item.status === 'ACCEPTED' ? 'Accepted' : 'Waiting for your response'}</span>{item.status === 'PREPARED' && <button type="button" className="ai-primary" disabled={pendingAccept === item.id} onClick={() => accept(item.id)}>{pendingAccept === item.id ? 'Accepting…' : 'Accept invitation'}</button>}</article>)}</div> : <div className="ai-inbox-empty"><Inbox size={22}/><span>No invitations have arrived in your Anandam account yet.</span></div>}
+      {inboxLoading ? <p className="ai-muted">Loading invitations…</p> : inbox.length ? <div className="ai-inbox-grid">{inbox.map(item => <article key={item.id} className="ai-inbox-item"><div><strong>{item.senderName} invited you</strong><small>{new Date(item.createdAt).toLocaleDateString('en-IN')}</small></div><p>{item.message}</p><span className="ai-status">{item.status === 'ACCEPTED' ? 'Accepted' : 'Waiting for your response'}</span>{item.status === 'PREPARED' && <button type="button" className="ai-primary" disabled={pendingAccept === item.id} onClick={() => accept(item.id)}>{pendingAccept === item.id ? 'Accepting…' : 'Accept invitation'}</button>}</article>)}</div> : <div className="ai-inbox-empty"><Inbox size={22}/><span>No invitations have arrived in your Anandum account yet.</span></div>}
     </section>
-    <section className="ai-landing-section"><div className="ai-section-heading"><h2>What They See When They Open It</h2><p>A personal signup page with your name on it, followed by a choice of Anandam account type.</p></div>
-      <div className="ai-landing-card"><img src={landingArt} alt="A quiet place by the sea" /><div><span className="ai-kicker"><Users size={15}/> {senderName} invited you</span><h3>Seafarers Are Looking For A Counsellor Or Therapist</h3><p>Meet people at sea in their ship's time—by video, voice or chat. Practitioners, resort owners and families can find their place in Anandam too.</p>
-        <div className="ai-steps"><span>Step 1<br/><strong>Open your invitation link</strong></span><span>Step 2<br/><strong>Choose account type</strong></span><span>Step 3<br/><strong>Create your account</strong></span><span>Step 4<br/><strong>Explore Anandam</strong></span></div>
+    <section className="ai-landing-section"><div className="ai-section-heading"><h2>What They See When They Open It</h2><p>A personal signup page with your name on it, followed by a choice of Anandum account type.</p></div>
+      <div className="ai-landing-card"><img src={landingArt} alt="A quiet place by the sea" /><div><span className="ai-kicker"><Users size={15}/> {senderName} invited you</span><h3>Seafarers Are Looking For A Counsellor Or Therapist</h3><p>Meet people at sea in their ship's time—by video, voice or chat. Practitioners, resort owners and families can find their place in Anandum too.</p>
+        <div className="ai-steps"><span>Step 1<br/><strong>Open your invitation link</strong></span><span>Step 2<br/><strong>Choose account type</strong></span><span>Step 3<br/><strong>Create your account</strong></span><span>Step 4<br/><strong>Explore Anandum</strong></span></div>
         <a className="ai-primary ai-demo-link" href={link || '/signup'}>Preview signup <ArrowRight size={16}/></a></div></div>
     </section>
   </main>;

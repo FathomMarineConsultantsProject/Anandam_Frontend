@@ -40,16 +40,34 @@ export function saveAuthSession(session) {
   }
 }
 
-export function clearAuthSession() {
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(
-    REFRESH_TOKEN_KEY
-  );
-  localStorage.removeItem(USER_KEY);
+// Account-scoped state. Device preferences (reminder settings,
+// word-search progress) are deliberately not listed.
+const ACCOUNT_LOCAL_KEYS = [
+  TOKEN_KEY,
+  REFRESH_TOKEN_KEY,
+  USER_KEY,
+  "anandam_auth_user",
+  "anandam_practitioner_onboarding",
+  "anandam_sleep_progress",
+];
 
-  sessionStorage.removeItem(
-    MOOD_GATE_KEY
+const ACCOUNT_SESSION_KEYS = [
+  MOOD_GATE_KEY,
+  "anandam:wellbeing-entry-access",
+];
+
+export function clearAccountSessionState() {
+  ACCOUNT_SESSION_KEYS.forEach((key) =>
+    sessionStorage.removeItem(key)
   );
+}
+
+export function clearAuthSession() {
+  ACCOUNT_LOCAL_KEYS.forEach((key) =>
+    localStorage.removeItem(key)
+  );
+
+  clearAccountSessionState();
 }
 
 export function getStoredToken() {
