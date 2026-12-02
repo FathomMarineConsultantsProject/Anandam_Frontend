@@ -16,6 +16,8 @@ import {
 } from "../api/practitionerOnboardingApi";
 import { getUserFriendlyError } from "../api/client";
 import { updateStoredPractitionerOnboarding } from "../api/authApi";
+import { getPractitionerImage } from "../utils/avatar";
+import { parseAvatarNumber } from "../utils/avatarId";
 import "../styles/practitioner-onboarding.css";
 
 const LANGUAGES = [
@@ -55,8 +57,6 @@ const AVATARS = Object.entries(avatarModules)
   .filter((item) => Number.isFinite(item.number) && item.number >= 1 && item.number <= 10)
   .sort((a, b) => a.number - b.number);
 
-const getAvatarUrl = (avatarId) =>
-  AVATARS.find((avatar) => avatar.id === avatarId)?.url || null;
 
 const emptyQualification = () => ({ qualificationName: "", institution: "", year: "" });
 const profileImageMaxLabel = "2 MB";
@@ -363,18 +363,36 @@ export default function PractitionerOnboardingPage() {
     finally { setSaving(false); }
   };
 
+  // A submitted profile is being edited; steps already persist on their own.
+  const isEditing = Boolean(practitioner?.onboardingCompleted);
+  const isRejected = practitioner?.approvalStatus === "REJECTED";
+
+  const rememberCompletion = (profile) => {
+    updateStoredPractitionerOnboarding({
+      required: false,
+      completed: true,
+      approvalStatus: profile?.approvalStatus || "PENDING_REVIEW",
+      nextStep: 4,
+      profileId: profile?.id || null,
+    });
+  };
+
+  const finishEditing = () => {
+    rememberCompletion(practitioner);
+    navigate("/app/profile");
+  };
+
   const submit = async () => {
     try {
       setSaving(true); setError("");
+      const wasEditing = isEditing;
       const data = await submitPractitionerOnboarding();
       hydrate(data.practitioner);
-      updateStoredPractitionerOnboarding({
-        required: false,
-        completed: true,
-        approvalStatus: data.practitioner?.approvalStatus || "PENDING_REVIEW",
-        nextStep: 4,
-        profileId: data.practitioner?.id || null,
-      });
+      rememberCompletion(data.practitioner);
+      if (wasEditing) {
+        navigate("/app/profile", { replace: true });
+        return;
+      }
       navigate("/welcome", {
         replace: true,
         state: { next: "/dashboard" },
@@ -392,22 +410,21 @@ export default function PractitionerOnboardingPage() {
 
       <section className={`po-card ${step === 4 ? "po-card-review" : ""}`}>
         <header className="po-header">
-          <h1>Create your practitioner profile</h1>
+          <h1>{isEditing ? "Edit your practitioner profile" : "Create your practitioner profile"}</h1>
           <p>Tell us about yourself so users can get to know you.</p>
         </header>
         <div className="po-rule" />
         <Stepper step={step} onStep={setStep} />
 
         {error ? <div className="po-error">{error}</div> : null}
+        {isEditing && isRejected && practitioner?.rejectionReason ? <div className="po-error">Changes needed: {practitioner.rejectionReason}</div> : null}
 
         {step === 1 ? (
           <div className="po-step-content">
             <div className={`po-photo-row ${showAvatarChoices ? "is-avatar-open" : ""}`}>
               <button type="button" className="po-profile-photo" onClick={() => setShowAvatarChoices((value) => !value)}>
-                {practitioner?.profileImageUrl ? (
-                  <img src={practitioner.profileImageUrl} alt="Profile" />
-                ) : practitioner?.user?.avatarMode === "AVATAR" && getAvatarUrl(practitioner?.user?.avatarId) ? (
-                  <img src={getAvatarUrl(practitioner.user.avatarId)} alt="Selected avatar" />
+                {getPractitionerImage(practitioner) ? (
+                  <img src={getPractitionerImage(practitioner)} alt="Profile" />
                 ) : practitioner?.user?.avatarMode === "INITIALS" ? (
                   <span className="po-photo-initials">{basic.fullName?.trim()?.[0]?.toUpperCase() || "P"}</span>
                 ) : (
@@ -427,7 +444,7 @@ export default function PractitionerOnboardingPage() {
                     {AVATARS.map((avatar) => (
                       <button
                         type="button"
-                        className={`po-avatar-choice ${practitioner?.user?.avatarMode === "AVATAR" && practitioner?.user?.avatarId === avatar.id ? "is-selected" : ""}`}
+                        className={`po-avatar-choice ${practitioner?.user?.avatarMode === "AVATAR" && parseAvatarNumber(practitioner?.user?.avatarId) === avatar.number ? "is-selected" : ""}`}
                         key={avatar.id}
                         onClick={() => chooseAvatar("AVATAR", avatar.id)}
                         aria-label={`Choose ${avatar.label}`}
@@ -457,7 +474,7 @@ export default function PractitionerOnboardingPage() {
             </Field>
 
             <div className="po-actions po-actions-right">
-              <button type="button" className="po-btn po-btn-outline" onClick={() => navigate("/dashboard")}>Cancel</button>
+              <button type="button" className="po-btn po-btn-outline" onClick={() => (isEditing ? finishEditing() : navigate("/dashboard"))}>Cancel</button>
               <button type="button" className="po-btn po-btn-primary" onClick={saveBasic} disabled={saving || uploadingProfile}>{saving ? "Saving…" : "Continue"}</button>
             </div>
           </div>
@@ -541,10 +558,8 @@ export default function PractitionerOnboardingPage() {
               <div className="po-review-title"><h3>Basic details</h3><button type="button" onClick={() => setStep(1)}>✎ Edit</button></div>
               <div className="po-review-profile">
                 <div className="po-review-avatar">
-                  {practitioner?.profileImageUrl ? (
-                    <img src={practitioner.profileImageUrl} alt="Profile" />
-                  ) : practitioner?.user?.avatarMode === "AVATAR" && getAvatarUrl(practitioner?.user?.avatarId) ? (
-                    <img src={getAvatarUrl(practitioner.user.avatarId)} alt="Selected avatar" />
+                  {getPractitionerImage(practitioner) ? (
+                    <img src={getPractitionerImage(practitioner)} alt="Profile" />
                   ) : (
                     <span>{basic.fullName?.slice(0,1)?.toUpperCase() || "P"}</span>
                   )}
@@ -568,7 +583,13 @@ export default function PractitionerOnboardingPage() {
               <div className="po-review-socials">{[["◎", online.websiteUrl],["◉", online.instagramUrl],["f", online.facebookUrl],["▶", online.youtubeUrl]].map(([icon,url], index) => url ? <a href={url} target="_blank" rel="noreferrer" key={index}><span>{icon}</span>{url}</a> : null)}{!Object.values(online).some(Boolean) ? <span>—</span> : null}</div>
             </section>
 
-            <div className="po-actions po-actions-right"><button type="button" className="po-btn po-btn-primary" onClick={submit} disabled={saving}>{saving ? "Submitting…" : "Submit"}</button></div>
+            <div className="po-actions po-actions-right">
+              {isEditing && !isRejected ? (
+                <button type="button" className="po-btn po-btn-primary" onClick={finishEditing}>Done</button>
+              ) : (
+                <button type="button" className="po-btn po-btn-primary" onClick={submit} disabled={saving}>{saving ? "Submitting…" : isEditing ? "Resubmit for review" : "Submit"}</button>
+              )}
+            </div>
           </div>
         ) : null}
       </section>

@@ -1,6 +1,7 @@
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -19,6 +20,8 @@ import {
 import EnquiryStatusCard from "../components/marketplace/EnquiryStatusCard";
 import SessionCard from "../components/marketplace/SessionCard";
 import RescheduleModal from "../components/marketplace/RescheduleModal";
+
+import { getPractitionerImage } from "../utils/avatar";
 
 import "../styles/marketplace.css";
 import "../styles/marketplaceCare.css";
@@ -41,10 +44,10 @@ const CATEGORIES = [
 // One image for each marketplace section; Care stays first.
 const CARE_SLIDES = [
   { src: careHero, alt: "Care — a seafarer speaking with a counsellor" },
-  { src: familiesHero, alt: "Families — Anandam marketplace illustration" },
-  { src: childrenHero, alt: "Children and Abode — Anandam marketplace illustration" },
-  { src: experiencesHero, alt: "Experiences — Anandam marketplace illustration" },
-  { src: programmesHero, alt: "Programmes — Anandam marketplace illustration" },
+  { src: familiesHero, alt: "Families — Anandum marketplace illustration" },
+  { src: childrenHero, alt: "Children and Abode — Anandum marketplace illustration" },
+  { src: experiencesHero, alt: "Experiences — Anandum marketplace illustration" },
+  { src: programmesHero, alt: "Programmes — Anandum marketplace illustration" },
 ];
 
 const CARE_PROGRAMMES = [
@@ -65,6 +68,53 @@ const CARE_PROGRAMMES = [
   },
 ];
 
+
+const CATEGORY_KEYWORDS = {
+  "Counselling": ["counsel", "therap", "mental", "psycholog", "stress"],
+  "Sleep & fatigue": ["sleep", "fatigue", "insomnia", "rest"],
+  "Mindfulness": ["mindful", "meditat", "yoga"],
+  "Fitness": ["fitness", "workout", "train", "strength"],
+  "Nutrition": ["nutrition", "diet", "food"],
+  "Family & partners": ["family", "partner", "couple", "relationship"],
+  "Peer circles": ["peer", "group", "circle"],
+  "Port gyms": ["gym", "port", "fitness"],
+  "Spa & recovery": ["spa", "massage", "recovery"],
+  "Telehealth": ["online", "telehealth", "virtual", "video"],
+};
+
+const PAGE_SIZE = 12;
+
+const EMPTY_RESULT = {
+  key: null,
+  items: [],
+  page: 0,
+  totalPages: 0,
+  error: "",
+};
+
+function fetchPractitionerPage(filters, page) {
+  const { category, language, location, search } = filters;
+  const params = { page, limit: PAGE_SIZE };
+  const keywords = CATEGORY_KEYWORDS[category];
+
+  if (keywords) params.keywords = keywords.join(",");
+  if (language) params.language = language;
+  if (location) params.location = location;
+  if (search) params.search = search;
+
+  return getPractitioners(params);
+}
+
+function fetchActivity() {
+  return Promise.all([
+    getMyEnquiries().catch(() => ({ enquiries: [] })),
+    getMyAppointments().catch(() => ({ appointments: [] })),
+  ]);
+}
+
+function listErrorMessage(err) {
+  return err?.data?.message || err?.message || "Unable to load marketplace.";
+}
 
 function zonedDateTimeToUtc(
   dateString,
@@ -156,8 +206,16 @@ function zonedDateTimeToUtc(
 export default function MarketplacePage() {
   const navigate = useNavigate();
 
-  const [practitioners, setPractitioners] =
-    useState([]);
+  const [result, setResult] =
+    useState(EMPTY_RESULT);
+
+  const [facets, setFacets] =
+    useState({ languages: [], locations: [] });
+
+  const [loadingMoreKey, setLoadingMoreKey] =
+    useState(null);
+
+  const requestRef = useRef(0);
 
   const [enquiries, setEnquiries] =
     useState([]);
@@ -185,58 +243,90 @@ export default function MarketplacePage() {
   const [location, setLocation] =
     useState("");
 
-  const [loading, setLoading] =
-    useState(true);
-
   const [error, setError] =
     useState("");
 
-  const load = async () => {
+  const [appliedLocation, setAppliedLocation] =
+    useState("");
+
+  const filtersKey = JSON.stringify({
+    category,
+    language,
+    location: appliedLocation,
+    search: careSupportApplied,
+  });
+
+  const loading = result.key !== filtersKey;
+  const loadingMore = loadingMoreKey === filtersKey;
+
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => setAppliedLocation(location.trim()),
+      300
+    );
+    return () => window.clearTimeout(timer);
+  }, [location]);
+
+  // First page, whenever the filters change.
+  useEffect(() => {
+    const request = ++requestRef.current;
+
+    fetchPractitionerPage(JSON.parse(filtersKey), 1)
+      .then((data) => {
+        if (request !== requestRef.current) return;
+        setResult({
+          key: filtersKey,
+          items: data?.practitioners || [],
+          page: 1,
+          totalPages: data?.pagination?.totalPages || 0,
+          error: "",
+        });
+        if (data?.facets) setFacets(data.facets);
+      })
+      .catch((err) => {
+        if (request !== requestRef.current) return;
+        setResult({ ...EMPTY_RESULT, key: filtersKey, error: listErrorMessage(err) });
+      });
+  }, [filtersKey]);
+
+  const loadMore = async () => {
+    const request = requestRef.current;
+    const nextPage = result.page + 1;
+
+    setLoadingMoreKey(filtersKey);
+
     try {
-      setLoading(true);
-      setError("");
-
-      const [
-        practitionerData,
-        enquiryData,
-        appointmentData,
-      ] = await Promise.all([
-        getPractitioners(),
-
-        getMyEnquiries()
-          .catch(() => ({
-            enquiries: [],
-          })),
-
-        getMyAppointments()
-          .catch(() => ({
-            appointments: [],
-          })),
-      ]);
-
-      setPractitioners(
-        practitionerData?.practitioners ||
-        []
-      );
-
-      setEnquiries(
-        enquiryData?.enquiries ||
-        []
-      );
-
-      setAppointments(
-        appointmentData?.appointments ||
-        []
-      );
+      const data = await fetchPractitionerPage(JSON.parse(filtersKey), nextPage);
+      if (request !== requestRef.current) return;
+      setResult((current) => {
+        const seen = new Set(current.items.map((item) => item.id));
+        return {
+          ...current,
+          items: [
+            ...current.items,
+            ...(data?.practitioners || []).filter((item) => !seen.has(item.id)),
+          ],
+          page: nextPage,
+          totalPages: data?.pagination?.totalPages || 0,
+          error: "",
+        };
+      });
     } catch (err) {
-      setError(
-        err?.data?.message ||
-        err?.message ||
-        "Unable to load marketplace."
-      );
+      if (request !== requestRef.current) return;
+      // Keep what is already on screen.
+      setResult((current) => ({ ...current, error: listErrorMessage(err) }));
     } finally {
-      setLoading(false);
+      setLoadingMoreKey((current) => (current === filtersKey ? null : current));
     }
+  };
+
+  const showActivity = ([enquiryData, appointmentData]) => {
+    setEnquiries(enquiryData?.enquiries || []);
+    setAppointments(appointmentData?.appointments || []);
+  };
+
+  const load = async () => {
+    showActivity(await fetchActivity());
   };
 
   async function confirmProposal(
@@ -330,61 +420,9 @@ export default function MarketplacePage() {
   useEffect(() => {
     let active = true;
 
-    const run = async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const [
-          practitionerData,
-          enquiryData,
-          appointmentData,
-        ] = await Promise.all([
-          getPractitioners(),
-
-          getMyEnquiries()
-            .catch(() => ({
-              enquiries: [],
-            })),
-
-          getMyAppointments()
-            .catch(() => ({
-              appointments: [],
-            })),
-        ]);
-
-        if (!active) return;
-
-        setPractitioners(
-          practitionerData?.practitioners ||
-          []
-        );
-
-        setEnquiries(
-          enquiryData?.enquiries ||
-          []
-        );
-
-        setAppointments(
-          appointmentData?.appointments ||
-          []
-        );
-      } catch (err) {
-        if (!active) return;
-
-        setError(
-          err?.data?.message ||
-          err?.message ||
-          "Unable to load marketplace."
-        );
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    };
-
-    run();
+    fetchActivity().then((data) => {
+      if (active) showActivity(data);
+    });
 
     return () => {
       active = false;
@@ -456,71 +494,6 @@ export default function MarketplacePage() {
     activeEnquiries[0] ||
     null;
 
-  const languages =
-    useMemo(
-      () =>
-        Array.from(
-          new Set(
-            practitioners.flatMap(
-              (p) =>
-                p.languages || []
-            )
-          )
-        ).sort(),
-      [practitioners]
-    );
-
-  const locations =
-    useMemo(
-      () =>
-        Array.from(
-          new Set(
-            practitioners
-              .map(
-                (p) =>
-                  p.location ||
-                  p.country ||
-                  p.user
-                    ?.homeCountry
-              )
-              .filter(Boolean)
-          )
-        ).sort(),
-      [practitioners]
-    );
-
-  const filtered = useMemo(() => {
-    const keywords = {
-      "Counselling": ["counsel", "therap", "mental", "psycholog", "stress"],
-      "Sleep & fatigue": ["sleep", "fatigue", "insomnia", "rest"],
-      "Mindfulness": ["mindful", "meditat", "yoga"],
-      "Fitness": ["fitness", "workout", "train", "strength"],
-      "Nutrition": ["nutrition", "diet", "food"],
-      "Family & partners": ["family", "partner", "couple", "relationship"],
-      "Peer circles": ["peer", "group", "circle"],
-      "Port gyms": ["gym", "port", "fitness"],
-      "Spa & recovery": ["spa", "massage", "recovery"],
-      "Telehealth": ["online", "telehealth", "virtual", "video"],
-    };
-    const textMatches = (text, term) => !term || text.includes(term.toLowerCase().trim());
-    return practitioners.filter((p) => {
-      const tags = (p.specialties || []).map((s) => s.specialty?.name || s.name || "");
-      const details = [
-        p.user?.fullName, p.practitionerType, p.professionalTitle,
-        p.shortBio, p.about, p.location, p.country, p.user?.homeCountry,
-        ...tags,
-      ].filter(Boolean).join(" ").toLowerCase();
-      const currentLocation = [p.location, p.country, p.user?.homeCountry]
-        .filter(Boolean).join(" ").toLowerCase();
-      const categoryOk = category === "All" ||
-        (keywords[category] || [category.toLowerCase()]).some((word) => details.includes(word));
-      const languageOk = !language || (p.languages || []).includes(language);
-      const locationOk = !location || textMatches(currentLocation, location);
-      const supportOk = textMatches(details, careSupportApplied);
-      return categoryOk && languageOk && locationOk && supportOk;
-    });
-  }, [practitioners, category, language, location, careSupportApplied]);
-
   useEffect(() => {
     if (CARE_SLIDES.length < 2) return undefined;
     const timer = window.setInterval(() => setSlideIndex((i) => (i + 1) % CARE_SLIDES.length), 6500);
@@ -532,6 +505,9 @@ export default function MarketplacePage() {
     event.preventDefault();
     setCareSupportApplied(careSupport.trim());
   };
+
+  const { languages = [], locations = [] } = facets;
+  const listError = loading ? "" : result.error;
 
   const enquiryCount =
     enquiries.filter(
@@ -628,16 +604,23 @@ export default function MarketplacePage() {
           defaultDuration={rescheduling.durationMinutes || 40}
           timeZone={rescheduling.timeZone || activeEnquiry?.timeZone || "Asia/Kolkata"}
           onClose={() => setRescheduling(null)} onSubmit={sendNewTime} submitting={confirming} error={error} />}
-        {error && <div className="mk-error-banner" role="alert">{error}</div>}
+        {(error || listError) && <div className="mk-error-banner" role="alert">{error || listError}</div>}
         {loading ? <div className="mk-care-feedback">Loading practitioners…</div> : (
           <div className="mk-care-practitioner-grid">
-            {filtered.map((practitioner) => <CarePractitionerCard key={practitioner.id}
+            {result.items.map((practitioner) => <CarePractitionerCard key={practitioner.id}
               practitioner={practitioner} onOpen={() => navigate(`/marketplace/practitioners/${practitioner.slug}`)} />)}
-            {!filtered.length && <div className="mk-care-feedback mk-care-empty">
+            {!result.items.length && !listError && <div className="mk-care-feedback mk-care-empty">
               <strong>No practitioners match these filters.</strong>
               <p>Try another specialty or location to see the available practitioners.</p>
-              <button type="button" onClick={() => {setCategory("All");setLocation("");setLanguage("");setCareSupport("");setCareSupportApplied("");}}>Clear filters</button>
+              <button type="button" onClick={() => {setCategory("All");setLocation("");setLanguage("");setCareSupport("");setCareSupportApplied("");setAppliedLocation("");}}>Clear filters</button>
             </div>}
+          </div>
+        )}
+        {!loading && result.page < result.totalPages && (
+          <div className="mk-care-load-more">
+            <button type="button" className="mk-care-programme-cta" onClick={loadMore} disabled={loadingMore}>
+              {loadingMore ? "Loading…" : "Load more"}
+            </button>
           </div>
         )}
       </section>
@@ -678,7 +661,7 @@ export default function MarketplacePage() {
           <h2>Support seafarers and their families between contracts</h2>
           <p>Counsellors, therapists, fitness and yoga coaches, meditation and spiritual teachers, dietitians, family therapists, resorts and ashrams.</p>
           <ul>
-            <li>Available across time zones</li><li>Discover both online and in-person support</li><li>Enquire directly using the existing Anandam flow</li>
+            <li>Available across time zones</li><li>Discover both online and in-person support</li><li>Enquire directly using the existing Anandum flow</li>
           </ul>
           <button type="button" onClick={() => navigate("/signup?role=PRACTITIONER")}>List your practice</button>
         </article>
@@ -688,6 +671,7 @@ export default function MarketplacePage() {
 }
 
 function CarePractitionerCard({ practitioner, onOpen }) {
+  const image = getPractitionerImage(practitioner);
   const name = practitioner.user?.fullName || "Practitioner";
   const specialties = (practitioner.specialties || [])
     .map((item) => item.specialty?.name || item.name).filter(Boolean);
@@ -705,7 +689,7 @@ function CarePractitionerCard({ practitioner, onOpen }) {
     <article className="mk-care-card">
       <button type="button" className="mk-care-card-open" onClick={onOpen} aria-label={`View profile for ${name}`}>
         <span className="mk-care-card-image">
-          {practitioner.profileImageUrl ? <img src={practitioner.profileImageUrl} alt={name} loading="lazy" />
+          {image ? <img src={image} alt={name} loading="lazy" />
             : <span className="mk-care-card-placeholder">{name.slice(0, 1).toUpperCase()}</span>}
           <span className="mk-care-card-heart" aria-hidden="true">♡</span>
         </span>

@@ -5,6 +5,7 @@ import {
 } from "react";
 
 import {
+  ClipboardCheck,
   LogOut,
   Minus,
   Plus,
@@ -17,10 +18,18 @@ import {
 } from "react-router-dom";
 
 import {
-  clearAuthSession,
   getStoredUser,
   saveAuthSession,
 } from "../../utils/storage";
+
+import {
+  getStoredAuthUser,
+  logoutUser,
+} from "../../api/authApi";
+
+import {
+  getPresetAvatar,
+} from "../../utils/avatar";
 
 import {
   apiRequest,
@@ -35,41 +44,7 @@ import bellIcon
 import tokenCoin
   from "../../assets/token coin.png";
 
-import avatar1
-  from "../../assets/profile/avatar 1.png";
 
-import avatar2
-  from "../../assets/profile/avatar 2.png";
-
-import avatar3
-  from "../../assets/profile/avatar 3.png";
-
-import avatar4
-  from "../../assets/profile/avatar 4.png";
-
-import avatar5
-  from "../../assets/profile/avatar 5.png";
-
-import avatar6
-  from "../../assets/profile/avatar 6.png";
-
-import avatar7
-  from "../../assets/profile/avatar 7.png";
-
-import avatar8
-  from "../../assets/profile/avatar 8.png";
-
-
-const AVATAR_MAP = {
-  "1": avatar1,
-  "2": avatar2,
-  "3": avatar3,
-  "4": avatar4,
-  "5": avatar5,
-  "6": avatar6,
-  "7": avatar7,
-  "8": avatar8,
-};
 
 
 function unwrapProfileResponse(
@@ -185,13 +160,8 @@ function getUserAvatar(
       "AVATAR" &&
     user?.avatarId
   ) {
-    return (
-      AVATAR_MAP[
-        String(
-          user.avatarId
-        )
-      ] ||
-      null
+    return getPresetAvatar(
+      user.avatarId
     );
   }
 
@@ -640,7 +610,7 @@ function AppHeader() {
 
 
   const subject =
-    `Anandam Token Request - ${username} - ${requestedTokens} ${
+    `Anandum Token Request - ${username} - ${requestedTokens} ${
       requestedTokens === 1
         ? "Token"
         : "Tokens"
@@ -650,7 +620,7 @@ function AppHeader() {
   const body = [
     "Hello Fathom Marine Consultants Team,",
     "",
-    "I would like to request additional Anandam tokens.",
+    "I would like to request additional Anandum tokens.",
     "",
     `Username: ${username}`,
     `Registered Email: ${registeredEmail}`,
@@ -662,7 +632,7 @@ function AppHeader() {
       requestedTokens === 1
         ? "token"
         : "tokens"
-    } for my Anandam account.`,
+    } for my Anandum account.`,
     "",
     "Please provide the payment instructions.",
     "",
@@ -713,7 +683,7 @@ function AppHeader() {
   }
 
 
-  function handleSignOut() {
+  async function handleSignOut() {
     setProfileOpen(
       false
     );
@@ -722,13 +692,15 @@ function AppHeader() {
       false
     );
 
-    clearAuthSession();
+    try {
+      await logoutUser();
+    } catch {
+      // Local session is cleared even if the server is unreachable.
+    }
 
-    navigate(
-      "/",
-      {
-        replace: true,
-      }
+    // A full load also drops in-memory account state.
+    window.location.replace(
+      "/"
     );
   }
 
@@ -828,7 +800,7 @@ function AppHeader() {
         >
           <img
             src={anandamLogo}
-            alt="Anandam"
+            alt="Anandum"
             className="anandam-app-header__logo"
           />
         </button>
@@ -945,7 +917,7 @@ function AppHeader() {
 
                 {tokenBalance > 0 && (
                   <p className="anandam-token-menu__hint">
-                    Use tokens across supported Anandam features.
+                    Use tokens across supported Anandum features.
                   </p>
                 )}
 
@@ -1028,7 +1000,7 @@ function AppHeader() {
                     handleContactForTokens
                   }
                 >
-                  Contact Anandam
+                  Contact Anandum
                 </button>
               </div>
             )}
@@ -1159,6 +1131,28 @@ function AppHeader() {
                     My Profile
                   </span>
                 </button>
+
+
+                {getStoredAuthUser()?.role === "SUPER_ADMIN" && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="anandam-app-profile-menu__item"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      navigate("/admin/practitioners");
+                    }}
+                  >
+                    <ClipboardCheck
+                      size={17}
+                      strokeWidth={1.7}
+                    />
+
+                    <span>
+                      Practitioner reviews
+                    </span>
+                  </button>
+                )}
 
 
                 <button
