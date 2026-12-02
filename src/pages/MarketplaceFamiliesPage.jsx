@@ -167,9 +167,9 @@ export default function MarketplaceFamiliesPage() {
       </form>
     </div>
 
-    <div className="fm-hero" aria-label="Anandam marketplace illustrations">
+    <div className="fm-hero" aria-label="Anandum marketplace illustrations">
       {slides.length ? slides.map((slide, index) => <img key={slide.label} src={slide.url}
-        alt={`${slide.label} illustration for Anandam marketplace`} className={index === hero % slides.length ? "active" : ""} />)
+        alt={`${slide.label} illustration for Anandum marketplace`} className={index === hero % slides.length ? "active" : ""} />)
         : <div className="fm-hero-missing">Place your marketplace illustrations in the main page illustrations folder.</div>}
       {slides.length > 1 && <>
         <div className="fm-hero-dots" aria-label="Select illustration">{slides.map((slide,index) => <button key={slide.label}
@@ -185,9 +185,9 @@ export default function MarketplaceFamiliesPage() {
     <div className="fm-filter-scroll" aria-label="Stay categories">{FILTERS.map((item) => <button key={item} type="button" className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
     {error && <div className="fm-error" role="alert">{error} <button type="button" onClick={() => setRetryCount((n) => n + 1)}>Retry</button></div>}
     {loading ? <div className="fm-state">Loading wellness stays…</div> : <>
-      {primary.length > 0 && <section className="fm-list-section"><h2>{category === "All stays" ? "Wellness Resorts Families Love" : category}</h2><p>Explore real published listings from Anandam hosts.</p>{cards(primary)}</section>}
+      {primary.length > 0 && <section className="fm-list-section"><h2>{category === "All stays" ? "Wellness Resorts Families Love" : category}</h2><p>Explore real published listings from Anandum hosts.</p>{cards(primary)}</section>}
       {secondary.length > 0 && <section className="fm-list-section"><h2>Ashrams And Spiritual Programmes</h2><p>Quiet stays and thoughtful retreats.</p>{cards(secondary)}</section>}
-      {other.length > 0 && <section className="fm-list-section"><h2>More Places To Explore</h2><p>Discover other stays on Anandam.</p>{cards(other)}</section>}
+      {other.length > 0 && <section className="fm-list-section"><h2>More Places To Explore</h2><p>Discover other stays on Anandum.</p>{cards(other)}</section>}
       {!filtered.length && <div className="fm-state"><h3>No stays found</h3><p>Try another category or search. Only published resorts appear here.</p></div>}
       {pagination.page < pagination.totalPages && <div className="fm-more"><button type="button" onClick={loadMore} disabled={loadingMore}>{loadingMore ? "Loading…" : "Load more properties"}</button></div>}
     </>}
@@ -197,7 +197,7 @@ export default function MarketplaceFamiliesPage() {
       <p className="fm-review-disclosure">Illustrative family stories. Guest-submitted reviews will be displayed here when available.</p>
     </section>
     <div className="fm-benefits"><div className="fm-benefits-feature"><span>Homecoming retreats</span><h2>Coming home after months at sea is its own journey</h2><p>Explore places where families can reconnect and spend time together.</p></div>
-      <div className="fm-benefit-grid"><div><ShieldCheck/><strong>Thoughtful stays</strong><p>Explore amenities and house rules before you enquire.</p></div><div><CalendarCheck2/><strong>Plan your break</strong><p>Booking and live availability are coming soon.</p></div><div><Users/><strong>Family-friendly options</strong><p>Find hosts who describe experiences for families.</p></div><div><BadgeCheck/><strong>Published hosts</strong><p>Listings shown here have been published on Anandam.</p></div></div></div>
+      <div className="fm-benefit-grid"><div><ShieldCheck/><strong>Thoughtful stays</strong><p>Explore amenities and house rules before you enquire.</p></div><div><CalendarCheck2/><strong>Plan your break</strong><p>Booking and live availability are coming soon.</p></div><div><Users/><strong>Family-friendly options</strong><p>Find hosts who describe experiences for families.</p></div><div><BadgeCheck/><strong>Published hosts</strong><p>Listings shown here have been published on Anandum.</p></div></div></div>
     <section className="fm-host-banner"><div className="fm-host-graphic">{hostIllustration ? <img src={hostIllustration} alt="Forest retreat with cottages and trees" /> : <Building2 size={75} />}</div><div className="fm-host-content"><h2>Run a resort, ashram or retreat centre?</h2><p>Welcome seafarer families. Free to list, one commission only when a stay is completed.</p><div className="fm-host-actions"><button type="button" onClick={() => navigate("/signup")}>Host with ANANDUM</button><a className="fm-host-invite" href="mailto:?subject=List%20your%20retreat%20on%20Anandum&body=I%20thought%20you%20might%20be%20interested%20in%20hosting%20your%20retreat%20on%20Anandum.">Invite a place you love</a></div></div></section>
   </div>;
 }

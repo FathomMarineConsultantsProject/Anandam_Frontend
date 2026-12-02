@@ -176,7 +176,7 @@ export function getWorkRestErrorMessage(error, action = "general") {
   }
 
   if (status === 502 || status === 503 || status === 504) {
-    return "The Anandam service is temporarily unavailable. Please wait a moment and try again.";
+    return "The Anandum service is temporarily unavailable. Please wait a moment and try again.";
   }
 
   return backendError || "We couldn't complete that request. Please try again.";

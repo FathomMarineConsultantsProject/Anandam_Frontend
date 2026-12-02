@@ -236,9 +236,9 @@ function LandingPage() {
             type="button"
             className="anandam-floating-nav__logo-button"
             onClick={() => scrollToSection('home')}
-            aria-label="Go to the top of the Anandam page"
+            aria-label="Go to the top of the Anandum page"
           >
-            <img src={logoMark} alt="Anandam" />
+            <img src={logoMark} alt="Anandum" />
           </button>
 
           <nav
@@ -308,7 +308,7 @@ function LandingPage() {
                 className="anandam-button anandam-button--hero"
                 onClick={() => scrollToSection('about')}
               >
-                Explore Anandam
+                Explore Anandum
               </button>
             </div>
           </div>
@@ -403,7 +403,7 @@ function LandingPage() {
                       <span>Built for Life at Sea</span>
                     </h2>
                     <p>
-                      Anandam by Fathom supports seafarer wellbeing through early
+                      Anandum by Fathom supports seafarer wellbeing through early
                       risk detection, confidential professional care and AI-powered
                       wellness tools.
                     </p>
@@ -445,7 +445,7 @@ function LandingPage() {
         >
           <div className="anandam-section-inner anandam-services__inner">
             <div className="anandam-services__heading">
-              <SectionBadge wide>HOW ANANDAM SUPPORTS YOUR CREW</SectionBadge>
+              <SectionBadge wide>HOW ANANDUM SUPPORTS YOUR CREW</SectionBadge>
 
               <div className="anandam-services__intro">
                 <img
@@ -462,7 +462,7 @@ function LandingPage() {
                   </h2>
                   <p>
                     From communication and cognitive training to AI-powered
-                    monitoring, Anandam provides practical tools designed for the
+                    monitoring, Anandum provides practical tools designed for the
                     realities of life at sea.
                   </p>
                 </div>
@@ -530,9 +530,9 @@ function LandingPage() {
                 type="button"
                 className="anandam-footer__logo-button"
                 onClick={() => scrollToSection('home')}
-                aria-label="Go to the top of the Anandam page"
+                aria-label="Go to the top of the Anandum page"
               >
-                <img src={logoFull} alt="Anandam" />
+                <img src={logoFull} alt="Anandum" />
               </button>
             </div>
 

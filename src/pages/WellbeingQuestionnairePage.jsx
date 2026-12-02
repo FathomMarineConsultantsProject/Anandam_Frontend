@@ -962,7 +962,7 @@ export default function WellbeingQuestionnairePage() {
                   you may hurt
                   yourself, please use
                   the Emergency
-                  section in Anandam
+                  section in Anandum
                   or contact local
                   emergency support.
                 </div>

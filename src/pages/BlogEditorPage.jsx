@@ -111,7 +111,7 @@ function SelectionModal({
             </span>
             <span>
               <strong>Private</strong>
-              <small>Only you can read this blog inside Anandam.</small>
+              <small>Only you can read this blog inside Anandum.</small>
             </span>
           </button>
         </div>

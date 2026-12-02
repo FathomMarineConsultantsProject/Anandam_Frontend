@@ -74,7 +74,7 @@ export default function WelcomeLoadingPage() {
   };
 
   return (
-    <main className="welcome-loading" aria-label="Welcome to Anandam">
+    <main className="welcome-loading" aria-label="Welcome to Anandum">
       {images.map((src, index) =>
         src ? (
           <div
@@ -87,7 +87,7 @@ export default function WelcomeLoadingPage() {
       )}
       <div className="welcome-loading__shade" />
       <div className="welcome-loading__content">
-        <span className="welcome-loading__eyebrow">ANANDAM</span>
+        <span className="welcome-loading__eyebrow">ANANDUM</span>
         <h1>Welcome to your wellbeing journey</h1>
         <p>A peaceful moment before you begin.</p>
         <div className="welcome-loading__progress" aria-label="Loading">

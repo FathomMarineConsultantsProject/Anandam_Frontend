@@ -1002,9 +1002,9 @@ function ActivityDrawer({
 
     message:
       calendarSyncFailed
-        ? "The activity was saved in Anandam, but Google Calendar could not be updated."
+        ? "The activity was saved in Anandum, but Google Calendar could not be updated."
         : calendarSynced
-        ? "Saved in Anandam and synced to Google Calendar."
+        ? "Saved in Anandum and synced to Google Calendar."
         : mode === "add"
         ? "The activity has been added to your day."
         : "Your changes have been saved.",

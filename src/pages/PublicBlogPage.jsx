@@ -66,7 +66,7 @@ export default function PublicBlogPage() {
     return (
       <div className="public-blog-page">
         <header className="public-blog-header">
-          <img src={anandamLogo} alt="Anandam" />
+          <img src={anandamLogo} alt="Anandum" />
         </header>
         <main className="public-blog-content-shell">
           <div className="blogs-loading-panel">Loading blog...</div>
@@ -79,7 +79,7 @@ export default function PublicBlogPage() {
     return (
       <div className="public-blog-page">
         <header className="public-blog-header">
-          <img src={anandamLogo} alt="Anandam" />
+          <img src={anandamLogo} alt="Anandum" />
         </header>
         <main className="public-blog-content-shell">
           <div className="public-blog-unavailable">
@@ -91,14 +91,14 @@ export default function PublicBlogPage() {
     );
   }
 
-  const authorName = blog?.author?.fullName || "Anandam member";
+  const authorName = blog?.author?.fullName || "Anandum member";
   const avatar = getProfileAvatar(blog?.author);
 
   return (
     <div className="public-blog-page">
       <header className="public-blog-header">
-        <img src={anandamLogo} alt="Anandam" />
-        <span>Shared from Anandam</span>
+        <img src={anandamLogo} alt="Anandum" />
+        <span>Shared from Anandum</span>
       </header>
 
       <main className="public-blog-content-shell">

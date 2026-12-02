@@ -60,7 +60,7 @@ function WellbeingAccessModal() {
       user.name ||
       user.username ||
       user.email ||
-      "Anandam user";
+      "Anandum user";
 
     const requestedTokens =
       missingTokens > 0
@@ -68,12 +68,12 @@ function WellbeingAccessModal() {
         : tokenCost;
 
     const subject =
-      `Anandam Token Request - ${username}`;
+      `Anandum Token Request - ${username}`;
 
     const body = [
       "Hello Fathom Marine Consultants,",
       "",
-      "I would like to request Anandam tokens.",
+      "I would like to request Anandum tokens.",
       "",
       `User: ${username}`,
       `Requested tokens: ${requestedTokens}`,
@@ -159,7 +159,7 @@ function WellbeingAccessModal() {
 
         <p className="site-access-modal__description">
           Wellbeing is included automatically
-          when you have active Anandam access.
+          when you have active Anandum access.
         </p>
 
 
@@ -271,7 +271,7 @@ function WellbeingAccessModal() {
                 contactAnandam
               }
             >
-              Contact Anandam
+              Contact Anandum
             </button>
           )}
         </div>

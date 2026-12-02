@@ -103,7 +103,7 @@ export default function PsychometricTokenModal({
             src={
               tokenCoin
             }
-            alt="Anandam token"
+            alt="Anandum token"
             className="psychometric-token-image"
           />
         </div>

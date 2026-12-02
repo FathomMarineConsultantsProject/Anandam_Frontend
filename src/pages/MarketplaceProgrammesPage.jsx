@@ -244,7 +244,7 @@ export default function MarketplaceProgrammesPage() {
       <div className="fm-prog-host-cta">
         <div className="fm-prog-cta-visual" aria-hidden="true"><img src={resortHostArtwork} alt="" /></div>
         <div><h2>Run a resort, ashram or retreat centre?</h2>
-          <p>Welcome seafarer families. Manage your property and publish your retreats on Anandam.</p>
+          <p>Welcome seafarer families. Manage your property and publish your retreats on Anandum.</p>
           <div className="fm-prog-host-actions"><button type="button" onClick={() => navigate(getStoredUser()?.role === "RESORT_OWNER" ? "/app/my-property" : "/signup")}>Host with ANANDUM</button>
             <button type="button" onClick={() => navigate("/signup")}>Invite a place you love</button></div>
         </div>

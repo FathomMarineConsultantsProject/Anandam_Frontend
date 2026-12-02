@@ -1063,7 +1063,7 @@ export default function SleepPlayerPage() {
               <p>
                 {track.author
                   ? `a story by ${track.author}`
-                  : "a story by Anandam"}
+                  : "a story by Anandum"}
               </p>
             </div>
 

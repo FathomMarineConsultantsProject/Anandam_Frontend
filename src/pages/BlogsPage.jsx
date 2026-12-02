@@ -117,7 +117,7 @@ function EmptyBlogs({ tab, hasSearch }) {
           ? "Try a different title or author name."
           : tab === "mine"
           ? "Your published and private blogs will appear here."
-          : "Shared experiences from the Anandam community will appear here."}
+          : "Shared experiences from the Anandum community will appear here."}
       </p>
     </div>
   );

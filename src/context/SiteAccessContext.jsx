@@ -297,7 +297,7 @@ export function SiteAccessProvider({
             activateError?.data?.message ||
             activateError?.response?.data?.message ||
             activateError?.message ||
-            "Unable to activate Anandam access."
+            "Unable to activate Anandum access."
           );
 
 

@@ -79,11 +79,11 @@ const SUPPORT_ITEMS = [
    ========================================================= */
 
 const EMAIL_SUBJECT =
-  "Anandam Emergency Support Request";
+  "Anandum Emergency Support Request";
 
 const EMAIL_BODY = `Hello Fathom Marine Consultants,
 
-I need emergency support through Anandam. Please contact me as soon as possible.
+I need emergency support through Anandum. Please contact me as soon as possible.
 
 Name:
 Vessel / Location:
@@ -101,7 +101,7 @@ const EMAIL_LINK =
    ========================================================= */
 
 const WHATSAPP_MESSAGE =
-  "Hello Fathom Marine Consultants, I need emergency support through Anandam. Please contact me as soon as possible.";
+  "Hello Fathom Marine Consultants, I need emergency support through Anandum. Please contact me as soon as possible.";
 
 const WHATSAPP_LINK =
   `https://wa.me/918452965467` +
@@ -477,7 +477,7 @@ function EmergencyPage() {
       title:
         "AI support is coming shortly",
       message:
-        "The Anandam AI support assistant will be available here soon. For immediate help, please use the emergency numbers, WhatsApp, or email.",
+        "The Anandum AI support assistant will be available here soon. For immediate help, please use the emergency numbers, WhatsApp, or email.",
     });
   }
 
@@ -618,7 +618,7 @@ function EmergencyPage() {
           type="button"
           className="emergency-ai-button"
           onClick={showAiComingSoon}
-          aria-label="Open Anandam AI support"
+          aria-label="Open Anandum AI support"
           title="AI Support"
         >
           {aiChatImage ? (
