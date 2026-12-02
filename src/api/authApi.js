@@ -5,6 +5,11 @@ const AUTH_USER_KEY = "anandam_auth_user";
 const PRACTITIONER_ONBOARDING_KEY = "anandam_practitioner_onboarding";
 
 function persistAuthPayload(data) {
+  // Nothing from a previous account may survive a new sign-in.
+  if (data?.accessToken) {
+    clearAuthSession();
+  }
+
   saveAuthSession({
     token: data.accessToken,
     refreshToken: data.refreshToken,
@@ -85,8 +90,6 @@ export async function logoutUser() {
     }
   } finally {
     clearAuthSession();
-    localStorage.removeItem(AUTH_USER_KEY);
-    localStorage.removeItem(PRACTITIONER_ONBOARDING_KEY);
   }
 }
 

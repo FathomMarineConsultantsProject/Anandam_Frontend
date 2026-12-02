@@ -352,6 +352,17 @@ async function performTokenRefresh() {
   const data =
     await parseResponse(response);
 
+  /*
+    Signed out or switched account while refreshing:
+    discard the result. Status 0 never expires the session.
+  */
+  if (getStoredRefreshToken() !== refreshToken) {
+    throw new ApiError(
+      "Your sign-in changed. Please try again.",
+      { code: "SESSION_CHANGED" }
+    );
+  }
+
   if (!response.ok) {
     throw new ApiError(
       getUserFriendlyError({
