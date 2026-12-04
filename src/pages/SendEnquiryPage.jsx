@@ -37,10 +37,12 @@ export default function SendEnquiryPage() {
       setSubmitting(true);
       setError("");
       const requestedStart = zonedDateTimeToUtc(form.date, form.from, form.timeZone);
-      const requestedEnd = zonedDateTimeToUtc(form.date, form.to, form.timeZone);
+      const requestedEnd = form.freeIntro
+        ? new Date(new Date(requestedStart).getTime() + 15 * 60000).toISOString()
+        : zonedDateTimeToUtc(form.date, form.to, form.timeZone);
       if (new Date(requestedEnd) <= new Date(requestedStart)) throw new Error("The end time must be after the start time.");
-      const data = await createEnquiry({ practitionerId: practitioner.id, supportTopic: form.supportTopic, message: form.message.trim() || undefined, requestedStart, requestedEnd, timeZone: form.timeZone, preferredLanguage: form.preferredLanguage });
-      navigate(`/marketplace/enquiries/${data.enquiry.id}`, { replace: true, state: { enquirySent: true } });
+      const data = await createEnquiry({ practitionerId: practitioner.id, supportTopic: form.supportTopic, message: form.message.trim() || undefined, requestedStart, requestedEnd, timeZone: form.timeZone, preferredLanguage: form.preferredLanguage, freeIntro: form.freeIntro });
+      navigate(`/app/inquiries/${data.enquiry.id}`, { replace: true });
     } catch (err) {
       setError(err?.message || "Unable to send enquiry.");
     } finally {

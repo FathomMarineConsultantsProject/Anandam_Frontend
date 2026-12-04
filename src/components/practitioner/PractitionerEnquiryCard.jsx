@@ -14,9 +14,8 @@ function formatDate(value) {
 function formatTime(value) {
   if (!value) return "—";
   return new Intl.DateTimeFormat("en-GB", {
-    hour: "2-digit",
+    hour: "2-digit", hour12: true,
     minute: "2-digit",
-    hour12: false,
   }).format(new Date(value));
 }
 

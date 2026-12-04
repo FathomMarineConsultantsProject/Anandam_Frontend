@@ -56,6 +56,9 @@ import PractitionerOwnProfilePage from "./pages/PractitionerOwnProfilePage";
 import AdminPractitionersPage from "./pages/AdminPractitionersPage";
 
 import AppLayout from "./components/layout/AppLayout";
+import InquiriesPage from "./pages/InquiriesPage";
+import InquiryDetailPage from "./pages/InquiryDetailPage";
+import AdminPlatformPage from "./pages/AdminPlatformPage";
 
 import JournalPage
   from "./pages/JournalPage";
@@ -764,6 +767,39 @@ function AppRoutes() {
                 <PractitionerProfilePage preview />
               </AppLayout>
             </RequirePractitioner>
+          }
+        />
+
+        <Route
+          path="/app/inquiries"
+          element={
+            <RequireSiteAccess>
+              <AppLayout>
+                <InquiriesPage />
+              </AppLayout>
+            </RequireSiteAccess>
+          }
+        />
+
+        <Route
+          path="/app/inquiries/:inquiryId"
+          element={
+            <RequireSiteAccess>
+              <AppLayout>
+                <InquiryDetailPage />
+              </AppLayout>
+            </RequireSiteAccess>
+          }
+        />
+
+        <Route
+          path="/admin/platform"
+          element={
+            <RequireSuperAdmin>
+              <AppLayout>
+                <AdminPlatformPage />
+              </AppLayout>
+            </RequireSuperAdmin>
           }
         />
 

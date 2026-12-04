@@ -17,7 +17,7 @@ function datePart(value) {
 
 function timePart(value) {
   if (!value) return "—";
-  return new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit" }).format(new Date(value));
+  return new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: true, minute: "2-digit" }).format(new Date(value));
 }
 
 function received(value) {
@@ -26,7 +26,7 @@ function received(value) {
     day: "numeric",
     month: "long",
     year: "numeric",
-    hour: "numeric",
+    hour: "numeric", hour12: true,
     minute: "2-digit",
   }).format(new Date(value));
 }
@@ -128,6 +128,8 @@ export default function PractitionerEnquiryDetailsPage() {
           </div>
 
           <div className="pr-detail-actions">
+            <button type="button" className="pr-outline-button" onClick={() => navigate(`/app/inquiries/${enquiry.id}#messages`)}>Messages</button>
+
             {enquiry.status === "PENDING" && (
               <>
                 <button type="button" className="pr-outline-button" disabled={processing} onClick={decline}>Decline enquiry</button>

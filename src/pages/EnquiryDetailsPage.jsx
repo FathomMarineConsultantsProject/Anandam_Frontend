@@ -66,7 +66,7 @@ function zonedDateTimeToUtc(
         year: "numeric",
         month: "2-digit",
         day: "2-digit",
-        hour: "2-digit",
+        hour: "2-digit", hour12: true,
         minute: "2-digit",
         second: "2-digit",
         hourCycle: "h23",
@@ -459,6 +459,15 @@ export default function EnquiryDetailsPage() {
           </p>
         </div>
       </header>
+
+
+      <button
+        type="button"
+        className="mk-outline-button"
+        onClick={() => navigate(`/app/inquiries/${enquiryId}#messages`)}
+      >
+        Messages and payment
+      </button>
 
 
       {error && (

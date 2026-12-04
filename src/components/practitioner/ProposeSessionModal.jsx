@@ -20,11 +20,11 @@ function formatAvailability(enquiry) {
     month: "short",
   }).format(start);
   const startTime = new Intl.DateTimeFormat("en-GB", {
-    hour: "numeric",
+    hour: "numeric", hour12: true,
     minute: "2-digit",
   }).format(start);
   const endTime = end
-    ? new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit" }).format(end)
+    ? new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: true, minute: "2-digit" }).format(end)
     : "";
   return `User’s preferred availability: ${date}, ${startTime}${endTime ? `–${endTime}` : ""}`;
 }
@@ -35,16 +35,18 @@ export default function ProposeSessionModal({ enquiry, practitionerProfile, onCl
     []
   );
 
+  const freeIntro = Boolean(enquiry?.freeIntro);
+
   const [form, setForm] = useState({
     durationMinutes:
-      String(
+      freeIntro ? "15" : String(
         practitionerProfile
           ?.sessionDurationMinutes ||
         20
       ),
 
     sessionFee:
-      practitionerProfile
+      freeIntro ? "0" : practitionerProfile
         ?.sessionPrice != null
         ? String(
           practitionerProfile
@@ -152,7 +154,8 @@ export default function ProposeSessionModal({ enquiry, practitionerProfile, onCl
         <div className="pr-form-two">
           <label className="pr-field">
             <span>Duration (minutes)</span>
-            <select value={form.durationMinutes} onChange={(event) => update("durationMinutes", event.target.value)}>
+            <select value={form.durationMinutes} disabled={freeIntro} onChange={(event) => update("durationMinutes", event.target.value)}>
+              {freeIntro && <option value="15">15 minutes (free intro)</option>}
               <option value="20">20 minutes</option>
               <option value="40">40 minutes</option>
             </select>
@@ -172,6 +175,7 @@ export default function ProposeSessionModal({ enquiry, practitionerProfile, onCl
                 min="0"
                 step="1"
                 value={form.sessionFee}
+                disabled={freeIntro}
                 onChange={(event) =>
                   update(
                     "sessionFee",

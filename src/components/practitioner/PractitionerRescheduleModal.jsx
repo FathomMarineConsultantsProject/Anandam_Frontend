@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import TimeDropdown from "../marketplace/TimeDropdown";
 import MarketplaceDatePicker from "../marketplace/MarketplaceDatePicker";
 import MarketplaceIcon from "../marketplace/MarketplaceIcon";
 import {
@@ -16,9 +17,9 @@ function formatDateTime(start, end) {
     month: "long",
     year: "numeric",
   }).format(startDate);
-  const startTime = new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit" }).format(startDate);
+  const startTime = new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: true, minute: "2-digit" }).format(startDate);
   const endTime = endDate
-    ? new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit" }).format(endDate)
+    ? new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: true, minute: "2-digit" }).format(endDate)
     : "";
   return `${date}, ${startTime}${endTime ? ` - ${endTime}` : ""}`;
 }
@@ -120,10 +121,7 @@ export default function PractitionerRescheduleModal({ enquiry, onClose, onSucces
               </label>
               <label className="pr-field">
                 <span>Time</span>
-                <div className="pr-time-input-wrap">
-                  <input type="time" value={time} onChange={(event) => setTime(event.target.value)} />
-                  <MarketplaceIcon name="time" />
-                </div>
+                <TimeDropdown value={time} onChange={setTime} />
               </label>
             </div>
             <label className="pr-field">
