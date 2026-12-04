@@ -54,7 +54,7 @@ const NAV_ITEMS = [
   {
     id: "my-property", label: "My Property", icon: myPropertyIcon,
     path: "/app/my-property", iconSize: 24, iconScale: 1,
-    freeAccess: true, roles: ["RESORT_OWNER"],
+    freeAccess: true, roles: ["RESORT_OWNER", "SUPER_ADMIN"],
     matchPaths: ["/app/my-property"],
   },
   {

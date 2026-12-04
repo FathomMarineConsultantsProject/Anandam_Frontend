@@ -276,8 +276,7 @@ function RequirePractitioner({
 
 
   if (
-    user?.role !==
-      "PRACTITIONER"
+    !["PRACTITIONER", "SUPER_ADMIN"].includes(user?.role)
   ) {
     return (
       <Navigate
@@ -556,7 +555,7 @@ function RequireResortOwner({ children }) {
   // Match the role source used by BottomNav (authApi first).
   // The generic storage user can be stale from a previous login.
   const user = getStoredAuthUser() || getStoredUser();
-  if (user?.role !== "RESORT_OWNER") {
+  if (!["RESORT_OWNER", "SUPER_ADMIN"].includes(user?.role)) {
     return <Navigate to="/marketplace" replace />;
   }
   // An owner also finishes mood check-in before using My Property.
