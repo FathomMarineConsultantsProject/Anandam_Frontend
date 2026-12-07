@@ -156,10 +156,11 @@ export default function PractitionerProfilePage({ preview = false }) {
               </>
             ) : (
               <>
-                <h2>Enquire with {firstName}</h2>
+                <h2>Book with {firstName}</h2>
                 <p className="pp-enquiry-copy">{accepting ? "Tell us what you need support with and when you’re available for a session." : "This practitioner is not accepting new clients at the moment."}</p>
-                <button type="button" className="pp-button pp-button-wide" disabled={!accepting} onClick={() => navigate(`/marketplace/practitioners/${slug}/enquire`)}>Send Enquiry</button>
-                <small>Sending an enquiry does not confirm a booking.</small>
+                <button type="button" className="pp-button pp-button-wide" disabled={!accepting} onClick={() => navigate(`/marketplace/practitioners/${slug}/book`)}>Book a session</button>
+                <button type="button" className="pp-button pp-button-wide pp-button-outline" disabled={!accepting} onClick={() => navigate(`/marketplace/practitioners/${slug}/enquire`)}>Send Enquiry</button>
+                <small>A booking or enquiry is only confirmed once the practitioner accepts.</small>
               </>
             )}
           </aside>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, ExternalLink, MapPin, BedDouble, Users, ImageOff,
+import { useParams } from "react-router-dom";
+import { ExternalLink, MapPin, BedDouble, Users, ImageOff,
   AirVent, BriefcaseBusiness, Usb, WashingMachine, Wifi,
   UtensilsCrossed, Trees, BookOpen, Sofa, Flower2, Mountain, Accessibility,
   ShieldCheck, Camera, Siren, Flame, Tv, ConciergeBell, Waves,
@@ -9,6 +9,10 @@ import { ArrowLeft, ExternalLink, MapPin, BedDouble, Users, ImageOff,
   Sun, Leaf, Fan, Bath, UsersRound, Flower, Landmark, HandHeart } from "lucide-react";
 import { getPublishedResort } from "../api/resortMarketplaceApi";
 import "../styles/marketplaceFamilies.css";
+import "../styles/stays.css";
+import AvailabilityRequest from "../components/marketplace/AvailabilityRequest";
+import BackToResults from "../components/marketplace/BackToResults";
+import { nightlyPrice } from "../utils/stays";
 
 function money(value, currency = "INR") {
   if (value == null) return "Price on request";
@@ -193,7 +197,6 @@ function AmenityList({ amenities }) {
 
 export default function ResortPublicDetailPage() {
   const { slug } = useParams();
-  const navigate = useNavigate();
   const [property, setProperty] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -217,9 +220,10 @@ export default function ResortPublicDetailPage() {
     return [...cover, ...other];
   }, [property]);
   const website = safeExternalUrl(property?.websiteUrl);
+  const today = new Date().toLocaleDateString("en-CA");
   const mapUrl = safeExternalUrl(property?.googleMapsUrl);
 
-  return <main className="fm-detail-page"><button type="button" className="fm-back" onClick={() => navigate("/marketplace?tab=families")}><ArrowLeft size={17} /> Back to Families</button>
+  return <main className="fm-detail-page"><BackToResults />
     {loading ? <div className="fm-state">Loading property…</div> : error || !property ? <div className="fm-state fm-error">{error || "Property not found."}</div> : <div className="fm-detail-surface">
       <div className="fm-photo-grid">
         {photos.length ? <>
@@ -230,29 +234,42 @@ export default function ResortPublicDetailPage() {
       </div>
       <div className="fm-detail-jump"><a href="#fm-overview">Overview</a><a href="#fm-amenities">Amenities</a><a href="#fm-rooms">Rooms</a><a href="#fm-location">Location</a></div>
       <h1>{property.name || "Wellness property"}{property.resortRating != null && property.resortRating !== "" && (
-        <span className="fm-detail-rating" aria-label={`Rating ${property.resortRating} out of 5`}>
+        <span className="fm-detail-rating" aria-label={`Rating stated by the host: ${property.resortRating}`}>
           <Star className="fm-rating-star" size={23} fill="#FFBA4C" stroke="#FFBA4C" aria-hidden="true" />
           <span className="fm-rating-number">{property.resortRating}</span>
+          <small className="stay-rating-note">host-stated</small>
         </span>
       )}</h1>
-      <div className="fm-detail-meta"><span><MapPin size={16} /> {[property.city, property.stateRegion, property.country].filter(Boolean).join(", ")}</span>{website && <a href={website} target="_blank" rel="noopener noreferrer">Visit website <ExternalLink size={14}/></a>}</div>
+      <div className="fm-detail-meta"><span><MapPin size={16} /> {[property.city, property.stateRegion, property.country].filter(Boolean).join(", ")}</span></div>
+      <div className="stay-columns">
+      <AvailabilityRequest
+        slug={slug}
+        listing={property.name || "your property"}
+        price={nightlyPrice(property.rooms)}
+        website={website}
+        complete={Boolean(checkIn && checkOut && checkOut > checkIn)}
+        details={[["Check-in", checkIn], ["Check-out", checkOut], ["Guests", guestCount], ["Room", (property.rooms || []).find((room) => room.id === roomFilter)?.name]]}
+      >
+        <div className="stay-request__fields">
+          <label className="stay-field"><span>Check-in</span><input type="date" min={today} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} /></label>
+          <label className="stay-field"><span>Check-out</span><input type="date" min={checkIn || today} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} /></label>
+          <label className="stay-field"><span>Guests</span><select value={guestCount} onChange={(e) => setGuestCount(e.target.value)}>{Array.from({ length: 10 }, (_, i) => <option key={i + 1} value={String(i + 1)}>{i + 1}</option>)}</select></label>
+          <label className="stay-field"><span>Room</span><select value={roomFilter} onChange={(e) => setRoomFilter(e.target.value)}><option value="all">No preference</option>{(property.rooms || []).map((room) => <option key={room.id} value={room.id}>{room.name}</option>)}</select></label>
+        </div>
+      </AvailabilityRequest>
+      <div>
       <section id="fm-overview" className="fm-detail-section"><h2>Overview</h2><p className="fm-description">{property.description || "No description provided yet."}</p></section>
       <section id="fm-amenities" className="fm-detail-section"><h2>What this place offers</h2>{property.amenities?.length ? <AmenityList amenities={property.amenities} /> : <p>Property amenities have not been added yet.</p>}</section>
       <section id="fm-rooms" className="fm-detail-section"><h2>Rooms</h2>
-        <div className="fm-room-search" aria-label="Room preferences">
-          <label><strong>Rooms</strong><select value={roomFilter} onChange={(e) => setRoomFilter(e.target.value)}><option value="all">Select rooms</option>{(property.rooms || []).map((room) => <option key={room.id} value={room.id}>{room.name}</option>)}</select></label>
-          <label><strong>Dates</strong><span className="fm-date-pair"><input type="date" aria-label="Check-in date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} /><input type="date" aria-label="Check-out date" min={checkIn || undefined} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} /></span></label>
-          <label><strong>Guests</strong><select value={guestCount} onChange={(e) => setGuestCount(e.target.value)}>{Array.from({length: 10}, (_, i) => <option key={i + 1} value={String(i + 1)}>{i + 1} {i ? "Guests" : "Guest"}</option>)}</select></label>
-        </div>
-        <div className="fm-rooms-list">{(property.rooms || []).filter(room => roomFilter === "all" || room.id === roomFilter).map((room) => {
+        <div className="fm-rooms-list">{(property.rooms || []).map((room) => {
           const photo = room.images?.[0]?.url;
           return <article className="fm-room-row" key={room.id}><div className="fm-room-image">{photo ? <img src={photo} alt={room.name} /> : <BedDouble size={34}/>}</div>
-            <div className="fm-room-text"><h3>{room.name}</h3><p>{room.description || "Comfortable accommodation at this property."}</p>
+            <div className="fm-room-text"><h3>{room.name}</h3>{room.description && <p>{room.description}</p>}
               <div className="fm-room-meta"><span><Users size={15}/> Up to {room.maxAdults || 0} adults{room.maxChildren ? ` + ${room.maxChildren} children` : ""}</span>
                 <span><BedDouble size={15}/> {(room.beds || []).map((bed) => `${bed.quantity} ${bed.bedType}`).join(", ") || "Beds: enquire"}</span></div>
               {(room.features || []).length > 0 && <p className="fm-room-features">{room.features.map(amenityLabel).join(" · ")}</p>}
               {(room.includedMeals || []).length > 0 && <p className="fm-included">Included: {room.includedMeals.map(amenityLabel).join(", ")}</p>}
-            </div><div className="fm-room-price"><button type="button" className="fm-room-select" onClick={() => setRoomFilter(room.id)}>Select</button><div className="fm-room-price-bottom"><small>{room.quantity} {room.quantity === 1 ? "Room" : "Rooms"} | Up to {room.maxAdults || 2} Adults</small><strong>{money(room.basePrice, room.currency)}</strong><span>per night</span></div></div>
+            </div><div className="fm-room-price"><button type="button" className="fm-room-select" onClick={() => { setRoomFilter(room.id); document.getElementById("stay-request")?.scrollIntoView({ behavior: "smooth", block: "center" }); }} aria-pressed={roomFilter === room.id}>{roomFilter === room.id ? "Selected" : "Select"}</button><div className="fm-room-price-bottom"><small>{room.quantity} {room.quantity === 1 ? "Room" : "Rooms"} | Up to {room.maxAdults || 2} Adults</small><strong>{money(room.basePrice, room.currency)}</strong><span>per night</span></div></div>
           </article>;
         })}{!property.rooms?.length && <div className="fm-state">No rooms have been listed yet.</div>}</div>
       </section>
@@ -263,6 +280,8 @@ export default function ResortPublicDetailPage() {
         {mapUrl && <a className="fm-map-link" href={mapUrl} target="_blank" rel="noopener noreferrer">Show on map <ExternalLink size={16}/></a>}
       </section>
       <section className="fm-detail-section"><h2>House rules</h2><div className="fm-rule-grid"><p><strong>Smoking</strong><span>{property.smokingPolicy || "Not specified"}</span></p><p><strong>Pets</strong><span>{property.petsPolicy || "Not specified"}</span></p><p><strong>Alcohol</strong><span>{property.alcoholPolicy || "Not specified"}</span></p></div>{property.additionalRules && <p className="fm-description">{property.additionalRules}</p>}</section>
+      </div>
+      </div>
     </div>}
     {activeImage && <div className="fm-lightbox" role="presentation" onClick={() => setActiveImage(null)}><button type="button" aria-label="Close photo" onClick={() => setActiveImage(null)}>×</button><img src={activeImage} alt="Expanded resort" /></div>}
   </main>;

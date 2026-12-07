@@ -382,6 +382,13 @@ export async function getFullMoodHistory(
 }
 
 
+export async function getAllMoodHistory(
+  limit = 50
+) {
+  return getMoodHistory({ limit });
+}
+
+
 /* =====================================================
    GET ONLY QUICK MOOD HISTORY
    ===================================================== */

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import RescheduleModal from "./RescheduleModal";
 import MarketplaceIcon from "./MarketplaceIcon";
 import { rescheduleConfirmedAppointment } from "../../api/marketplaceApi";
+import { getPractitionerImage } from "../../utils/avatar";
 
 function formatDateTime(value) {
   if (!value) return "—";
@@ -87,7 +88,7 @@ export default function SessionCard({ appointment, onChanged }) {
       <section className="mk-session-card">
         <div className="mk-session-person">
           <div className="mk-session-avatar">
-            {practitioner?.profileImageUrl ? <img src={practitioner.profileImageUrl} alt={name} /> : name[0]}
+            {getPractitionerImage(practitioner) ? <img src={getPractitionerImage(practitioner)} alt={name} /> : name[0]}
           </div>
           <div><h3>{name}</h3><p>{practitioner?.professionalTitle || "Practitioner"}</p></div>
         </div>

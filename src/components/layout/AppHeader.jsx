@@ -11,6 +11,7 @@ import {
   LogOut,
   Minus,
   Plus,
+  Smile,
   User,
 } from "lucide-react";
 
@@ -667,7 +668,7 @@ function AppHeader() {
   // =====================================================
 
   function handleLogoClick() {
-    navigate("/");
+    navigate("/dashboard");
   }
 
 
@@ -1114,6 +1115,26 @@ function AppHeader() {
 
                   <span>
                     My Profile
+                  </span>
+                </button>
+
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="anandam-app-profile-menu__item"
+                  onClick={() => {
+                    setProfileOpen(false);
+                    navigate("/mood-quick");
+                  }}
+                >
+                  <Smile
+                    size={17}
+                    strokeWidth={1.7}
+                  />
+
+                  <span>
+                    Mood check-in
                   </span>
                 </button>
 

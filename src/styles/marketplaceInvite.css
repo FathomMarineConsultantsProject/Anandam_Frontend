@@ -117,3 +117,7 @@
 @media(max-width:575px) { .ai-page { padding:12px 4px 40px; } .ai-hero { display:flex; flex-direction:column-reverse; gap:8px; padding-bottom:25px; } .ai-hero-image-stage { min-height:165px; height:200px; } .ai-hero-carousel-image { max-height:200px; } .ai-hero h1 { font-size:27px; } .ai-section-heading h2 { font-size:23px; } .ai-type-grid { gap:8px; } .ai-type-card { min-height:210px; padding:10px 7px; } .ai-type-card img { height:90px; } .ai-type-card strong { font-size:12px; } .ai-type-card span { font-size:10px; } .ai-form-panel,.ai-preview-panel { padding:17px 14px; } .ai-form-grid { grid-template-columns:1fr; gap:15px; } .ai-link-box,.ai-bulk-box { padding:20px 15px; } .ai-link-row { align-items:stretch; flex-direction:column; } .ai-inbox-title { align-items:flex-start; flex-direction:column; } .ai-inbox-grid { grid-template-columns:1fr; } .ai-landing-card > div { padding:20px 15px; } .ai-landing-card h3 { font-size:20px; } .ai-steps { grid-template-columns:1fr; } }
 
 .ai-chat-heading { background:#f1f8f0; color:#31553c; font-size:13px; padding:9px 15px; border-radius:16px; }
+
+.ai-family-note { display: grid; gap: 4px; margin: 14px 0 0; padding: 14px 18px; border: 1px solid #ead9c6; border-radius: 12px; background: #fbf4ea; color: #4a3329; font-size: 0.875rem; line-height: 1.5; }
+.ai-family-note p { margin: 0; }
+.ai-family-note a { display: inline-flex; align-items: center; gap: 6px; width: fit-content; color: #712e1e; font-weight: 600; }

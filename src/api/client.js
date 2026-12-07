@@ -259,11 +259,11 @@ export function getUserFriendlyError(
 }
 
 
-/* =====================================================
-   REDIRECT USER AFTER SESSION EXPIRY
-   ===================================================== */
+export const SESSION_ENDED_EVENT = "anandam:session-ended";
 
-function redirectToLogin(message) {
+function expireLocalSession(message) {
+  clearAuthSession();
+
   try {
     sessionStorage.setItem(
       "anandam_auth_notice",
@@ -274,31 +274,7 @@ function redirectToLogin(message) {
     // Ignore browser storage errors.
   }
 
-  const path =
-    window.location.pathname;
-
-  const alreadyOnAuthPage =
-    path === "/login" ||
-    path === "/signup" ||
-    path.startsWith("/forgot-password");
-
-  if (!alreadyOnAuthPage) {
-    window.location.replace("/login");
-  }
-}
-
-
-/* =====================================================
-   HANDLE INVALID SESSION
-   ===================================================== */
-
-function expireLocalSession(message) {
-  clearAuthSession();
-
-  redirectToLogin(
-    message ||
-    "Your session has expired. Please sign in again."
-  );
+  window.dispatchEvent(new Event(SESSION_ENDED_EVENT));
 }
 
 

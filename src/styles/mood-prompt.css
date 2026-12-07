@@ -1,0 +1,136 @@
+.mood-prompt {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(460px, calc(100vw - 24px));
+  height: fit-content;
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 28px 24px 22px;
+  border: 0;
+  border-radius: 22px;
+  background: #fefaf2;
+  color: #1e1d1c;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(24, 17, 10, 0.28);
+}
+
+.mood-prompt::backdrop {
+  background: rgba(30, 29, 28, 0.42);
+}
+
+.mood-prompt h2 {
+  margin: 0 28px 6px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 24px;
+}
+
+.mood-prompt__hint {
+  margin: 0 0 18px;
+  color: #5d5a54;
+  font-size: 14px;
+}
+
+.mood-prompt button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.mood-prompt button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.mood-prompt button:focus-visible {
+  outline: 3px solid #8a641c;
+  outline-offset: 2px;
+}
+
+.mood-prompt__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+
+.mood-prompt__options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mood-prompt__option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 2px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+}
+
+.mood-prompt__option img {
+  width: 100%;
+  max-width: 52px;
+  height: auto;
+}
+
+.mood-prompt__option span {
+  font-size: 12px;
+}
+
+.mood-prompt__option:hover {
+  background: #f6eedc;
+}
+
+.mood-prompt__option[aria-pressed="true"] {
+  border-color: #b4872f;
+  background: #f4e8cd;
+}
+
+.mood-prompt__error {
+  margin: 12px 0 0;
+  color: #9a2f22;
+  font-size: 13px;
+}
+
+.mood-prompt__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.mood-prompt__skip,
+.mood-prompt__save {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 100px;
+}
+
+.mood-prompt__skip {
+  border: 1px solid #cfc6b2;
+  background: transparent;
+  color: inherit;
+}
+
+.mood-prompt__save {
+  border: 1px solid #1e1d1c;
+  background: #1e1d1c;
+  color: #fefaf2;
+}
+
+.mood-prompt__thanks {
+  margin: 20px 0;
+  font-size: 16px;
+}

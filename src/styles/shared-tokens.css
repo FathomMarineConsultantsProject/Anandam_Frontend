@@ -1,0 +1,9 @@
+.shared-tokens { display: grid; gap: 8px; margin: 0 0 16px; }
+.shared-tokens__item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid #e8d9cf; border-radius: 12px; background: #fbf4ee; color: #46372f; }
+.shared-tokens__item > svg { flex: none; color: #712e1e; }
+.shared-tokens__item p { flex: 1; min-width: 0; margin: 0; font-size: 0.9375rem; line-height: 1.4; }
+.shared-tokens__item p span { color: #7a6a60; }
+.shared-tokens__item a { flex: none; color: #712e1e; font-weight: 600; font-size: 0.875rem; text-decoration: none; }
+.shared-tokens__item button { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: #7a6a60; cursor: pointer; }
+.shared-tokens__item button:hover { background: #f1e4da; }
+@media (max-width: 640px) { .shared-tokens__item { flex-wrap: wrap; } .shared-tokens__item p { flex-basis: calc(100% - 80px); } }

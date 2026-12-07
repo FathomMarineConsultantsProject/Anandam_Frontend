@@ -17,6 +17,10 @@ export function listPublishedResorts(filters = {}) {
   return apiRequest(`/resorts${queryString(filters)}`);
 }
 
+export function getResortContact(slug) {
+  return apiRequest(`/resorts/${encodeURIComponent(slug)}/contact`);
+}
+
 export function getPublishedResort(slug) {
   return apiRequest(`/resorts/${encodeURIComponent(slug)}`);
 }

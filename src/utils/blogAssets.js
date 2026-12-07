@@ -68,8 +68,8 @@ const AVATAR_MAP = Object.entries(avatarModules).reduce((map, [path, src]) => {
 }, {});
 
 export function getProfileAvatar(author) {
-  if (!author || String(author.avatarMode || "").toUpperCase() !== "AVATAR") {
-    return null;
+  if (String(author?.avatarMode || "").toUpperCase() !== "AVATAR") {
+    return author?.practitionerProfile?.profileImageUrl || null;
   }
 
   return AVATAR_MAP[String(author.avatarId)] || null;

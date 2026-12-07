@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, Camera, Check, Edit3, ImagePlus, LoaderCircle, Plus, Trash2, Wifi, Car, Snowflake, Brush,
   Shirt, Waves, Utensils, Trees, BookOpen, Flower2, Mountain, TreePine, Accessibility, ShieldCheck, HeartPulse, Sparkles,
-  Dumbbell, Leaf, BedDouble, Coffee, Lock, Sun, Home, Building2, Droplets, TentTree, CircleHelp
+  Dumbbell, Leaf, BedDouble, Coffee, Lock, Sun, Home, Building2, Droplets, TentTree, CircleHelp, House, Hotel, Landmark
 } from 'lucide-react';
 import { createResortOwnerApi } from '../api/resortOwnerApi';
 import '../styles/resort-onboarding.css';
@@ -14,6 +14,7 @@ const TITLES = [
   'Set up your rooms', 'Where should guests send enquiries?', 'Set your property rules', 'Review your listing',
 ];
 const PROPERTY_TYPES = [
+  ['HOME', 'Home', House], ['HOTEL', 'Hotel', Hotel], ['ASHRAM', 'Ashram', Landmark],
   ['RESORT', 'Resort', Home], ['WELLNESS_CENTRE', 'Wellness Centre', Flower2],
   ['YOGA_CENTRE', 'Yoga Centre', Sun], ['AYURVEDA_CENTRE', 'Ayurveda Centre', Leaf],
   ['MEDITATION_CENTRE', 'Meditation Centre', Sparkles], ['SPA', 'Spa', Droplets],

@@ -19,6 +19,7 @@ import {
 
 import {
   getStoredToken,
+  getStoredUser,
 } from "../utils/storage";
 
 
@@ -46,9 +47,23 @@ export function SiteAccessProvider({
   ] = useState(null);
 
   const [
-    loading,
-    setLoading,
-  ] = useState(true);
+    loadedFor,
+    setLoadedFor,
+  ] = useState(null);
+
+  const [
+    loadFailed,
+    setLoadFailed,
+  ] = useState(false);
+
+  const account =
+    getStoredToken()
+      ? getStoredUser()?.id || "signed-in"
+      : null;
+
+  const loading =
+    account !== null &&
+    loadedFor !== account;
 
   const [
     activating,
@@ -84,14 +99,16 @@ export function SiteAccessProvider({
 
         if (!token) {
           setAccess(null);
-          setLoading(false);
+          setLoadedFor(null);
 
           return null;
         }
 
+        const owner =
+          getStoredUser()?.id || "signed-in";
+
 
         try {
-          setLoading(true);
           setError("");
 
 
@@ -102,6 +119,7 @@ export function SiteAccessProvider({
           setAccess(
             result || null
           );
+          setLoadFailed(false);
 
 
           return result;
@@ -113,13 +131,13 @@ export function SiteAccessProvider({
           );
 
 
-          setAccess(null);
+          setLoadFailed(true);
 
 
           return null;
 
         } finally {
-          setLoading(false);
+          setLoadedFor(owner);
         }
       },
       []
@@ -338,6 +356,9 @@ export function SiteAccessProvider({
 
         loading,
 
+        unavailable:
+          loadFailed && !access,
+
         activating,
 
         modalOpen,
@@ -360,6 +381,7 @@ export function SiteAccessProvider({
         access,
         active,
         loading,
+        loadFailed,
         activating,
         modalOpen,
         pendingPath,

@@ -1,5 +1,6 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { CalendarCheck, ShieldCheck, Users } from "lucide-react";
 import { useSiteAccess } from "../../context/SiteAccessContext";
 import { getStoredAuthUser } from "../../api/authApi";
 import { getStoredUser } from "../../utils/storage";
@@ -52,10 +53,25 @@ const NAV_ITEMS = [
     matchPaths: ["/marketplace"],
   },
   {
+    id: "family", label: "Family", Icon: Users, path: "/family",
+    freeAccess: true,
+    matchPaths: ["/family"],
+  },
+  {
+    id: "bookings", label: "Bookings", Icon: CalendarCheck, path: "/app/inquiries",
+    freeAccess: true,
+    matchPaths: ["/app/inquiries", "/app/earnings", "/marketplace/practitioner/availability"],
+  },
+  {
     id: "my-property", label: "My Property", icon: myPropertyIcon,
     path: "/app/my-property", iconSize: 24, iconScale: 1,
     freeAccess: true, roles: ["RESORT_OWNER", "SUPER_ADMIN"],
     matchPaths: ["/app/my-property"],
+  },
+  {
+    id: "admin", label: "Admin", Icon: ShieldCheck, path: "/admin/platform",
+    freeAccess: true, roles: ["SUPER_ADMIN"],
+    matchPaths: ["/admin"],
   },
   {
     id: "emergency", label: "Emergency", icon: emergencyIcon, path: "/app/emergency",
@@ -69,10 +85,14 @@ function getRole() {
   return user?.role || null;
 }
 
-function isItemActive(item, pathname) {
-  return item.matchPaths.some(
-    (path) => pathname === path || pathname.startsWith(`${path}/`)
-  );
+const matches = (item, pathname) => item.matchPaths.reduce(
+  (best, path) => (pathname === path || pathname.startsWith(`${path}/`) ? Math.max(best, path.length) : best),
+  0
+);
+
+function activeId(items, pathname) {
+  const best = items.reduce((found, item) => (matches(item, pathname) > matches(found, pathname) ? item : found), items[0]);
+  return matches(best, pathname) ? best.id : null;
 }
 
 function BottomNav() {
@@ -94,6 +114,12 @@ function BottomNav() {
   }, []);
 
   const visibleItems = NAV_ITEMS.filter((item) => !item.roles || item.roles.includes(role));
+  const current = activeId(visibleItems, location.pathname);
+  const navRef = useRef(null);
+
+  useEffect(() => {
+    navRef.current?.querySelector(".is-active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [current]);
 
   function handleNavigation(item) {
     if (!item.path) return;
@@ -111,12 +137,13 @@ function BottomNav() {
 
   return (
     <nav
-      className={`anandam-side-nav${role === "RESORT_OWNER" ? " anandam-side-nav--owner" : ""}`}
+      ref={navRef}
+      className="anandam-side-nav"
       aria-label="Primary application navigation"
     >
       <div className="anandam-side-nav__items">
         {visibleItems.map((item, index) => {
-          const activeItem = isItemActive(item, location.pathname);
+          const activeItem = item.id === current;
           return (
             <Fragment key={item.id}>
               <div className="anandam-side-nav__entry">
@@ -128,16 +155,20 @@ function BottomNav() {
                   title={item.label}
                 >
                   <span className="anandam-side-nav__icon-wrap">
-                    <img
-                      src={item.icon}
-                      alt=""
-                      aria-hidden="true"
-                      className="anandam-side-nav__icon"
-                      style={{
-                        "--nav-icon-size": `${item.iconSize}px`,
-                        "--nav-icon-scale": item.iconScale,
-                      }}
-                    />
+                    {item.Icon ? (
+                      <item.Icon size={21} strokeWidth={1.6} aria-hidden="true" />
+                    ) : (
+                      <img
+                        src={item.icon}
+                        alt=""
+                        aria-hidden="true"
+                        className="anandam-side-nav__icon"
+                        style={{
+                          "--nav-icon-size": `${item.iconSize}px`,
+                          "--nav-icon-scale": item.iconScale,
+                        }}
+                      />
+                    )}
                   </span>
                   <span className="anandam-side-nav__label">{item.label}</span>
                 </button>

@@ -3,6 +3,7 @@ import {
 } from "react";
 
 import MarketplaceIcon from "./MarketplaceIcon";
+import { getPractitionerImage } from "../../utils/avatar";
 
 function formatDate(
   value
@@ -558,25 +559,11 @@ function Avatar({
       ?.user
       ?.fullName ||
     "P";
+  const image = getPractitionerImage(practitioner);
 
   return (
     <div className="mk-mini-avatar">
-
-      {practitioner
-        ?.profileImageUrl ? (
-        <img
-          src={
-            practitioner
-              .profileImageUrl
-          }
-          alt={
-            name
-          }
-        />
-      ) : (
-        name[0]
-      )}
-
+      {image ? <img src={image} alt={name} /> : name[0]}
     </div>
   );
 }

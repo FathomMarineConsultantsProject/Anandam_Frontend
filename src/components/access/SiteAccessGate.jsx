@@ -22,6 +22,8 @@ function SiteAccessGate({
   const {
     active,
     loading,
+    unavailable,
+    refreshAccess,
     requestAccess,
   } =
     useSiteAccess();
@@ -30,7 +32,8 @@ function SiteAccessGate({
   useEffect(() => {
     if (
       loading ||
-      active
+      active ||
+      unavailable
     ) {
       return;
     }
@@ -46,6 +49,7 @@ function SiteAccessGate({
     location.pathname,
     location.search,
     requestAccess,
+    unavailable,
   ]);
 
 
@@ -60,6 +64,18 @@ function SiteAccessGate({
 
   if (active) {
     return children;
+  }
+
+
+  if (unavailable) {
+    return (
+      <div className="site-access-loading" role="alert">
+        <p>We couldn't check your access. Please check your connection.</p>
+        <button type="button" onClick={refreshAccess}>
+          Try again
+        </button>
+      </div>
+    );
   }
 
 

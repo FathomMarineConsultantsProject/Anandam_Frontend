@@ -95,7 +95,7 @@ export default function NotificationBell({ icon }) {
             ))}
           </ul>
           <button type="button" className="nb-all" onClick={() => { setOpen(false); navigate("/app/inquiries"); }}>
-            View all inquiries
+            View all bookings
           </button>
         </div>
       )}

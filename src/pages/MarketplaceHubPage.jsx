@@ -1,33 +1,34 @@
 import { useSearchParams, useNavigate } from "react-router-dom";
 import MarketplaceEntryPage from "./MarketplaceEntryPage";
-import MarketplaceFamiliesPage from "./MarketplaceFamiliesPage";
-import MarketplaceProgrammesPage from "./MarketplaceProgrammesPage";
+import MarketplaceStaysPage from "./MarketplaceStaysPage";
 import MarketplaceChildrenPage from "./MarketplaceChildrenPage";
 import MarketplaceExperiencesPage from "./MarketplaceExperiencesPage";
 import MarketplaceInvitePage from "./MarketplaceInvitePage";
+import SharedTokensNotice from "../components/marketplace/SharedTokensNotice";
 import "../styles/marketplaceFamilies.css";
+import { getStoredAuthUser } from "../api/authApi";
 
 const TABS = [
   ["care", "Care"],
-  ["families", "Families"],
+  ["stays", "Aalaya"],
   ["children", "Children & Abode"],
-  ["experiences", "Experiences"],
-  ["programmes", "Programmes"],
-  ["gifts", "Gifts"],
-  ["community", "Community"],
+  ["experiences", "Member Stories"],
   ["invite", "Invite"],
 ];
+const OLD_TABS = { families: "stays", programmes: "stays" };
 
 export default function MarketplaceHubPage() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const tab = TABS.some(([value]) => value === params.get("tab"))
-    ? params.get("tab") : "families";
+  const requested = OLD_TABS[params.get("tab")] || params.get("tab");
+  const tabs = getStoredAuthUser()?.role === "PRACTITIONER"
+    ? TABS.map(([value, label]) => [value, value === "care" ? "My Practice" : label])
+    : TABS;
+  const tab = tabs.some(([value]) => value === requested) ? requested : "stays";
   const changeTab = (next) => {
     const updated = new URLSearchParams(params);
     updated.set("tab", next);
-    updated.delete("experience");
-    updated.delete("id");
+    ["experience", "id", "category", "q", "date", "guests", "max", "amenities", "basis", "included"].forEach((key) => updated.delete(key));
     setParams(updated);
   };
 
@@ -37,9 +38,10 @@ export default function MarketplaceHubPage() {
   }
   return (
     <div className="fm-marketplace-shell">
+      <SharedTokensNotice />
       <header className="fm-marketplace-header">
-        <h1>Marketplace</h1>
-        <p>Explore wellness stays and find practitioners who support your wellbeing</p>
+        <h1>{tab === "stays" ? "Aalaya by Anandüm" : "Marketplace"}</h1>
+        <p>{tab === "stays" ? "Destinations for the Inner Voyage. Hotels, resorts, retreats and ashrams for seafarers and their families." : "Find places to stay, retreats and practitioners who support your wellbeing"}</p>
         {tab === "care" && <button type="button" className="mk-care-list-practice"
           onClick={() => navigate("/signup?role=PRACTITIONER")}>▣ &nbsp;List Your Practice</button>}
         {tab === "experiences" && <button type="button" className="ae-host-button" onClick={() => {
@@ -48,7 +50,7 @@ export default function MarketplaceHubPage() {
         }}>Host An Experience</button>}
       </header>
       <nav className="fm-primary-tabs" aria-label="Marketplace sections">
-        {TABS.map(([value, label]) => (
+        {tabs.map(([value, label]) => (
           <button type="button" key={value} className={tab === value ? "active" : ""}
             onClick={() => changeTab(value)} aria-current={tab === value ? "page" : undefined}>
             {label}
@@ -58,19 +60,14 @@ export default function MarketplaceHubPage() {
       {tab === "care" ? (
         // Keep existing practitioner marketplace implementation completely intact.
         <MarketplaceEntryPage />
-      ) : tab === "families" ? (
-        <MarketplaceFamiliesPage />
-      ) : tab === "programmes" ? (
-        <MarketplaceProgrammesPage />
+      ) : tab === "stays" ? (
+        <MarketplaceStaysPage />
       ) : tab === "children" ? (
         <MarketplaceChildrenPage />
       ) : tab === "experiences" ? (
         <MarketplaceExperiencesPage embedded />
-      ) : tab === "invite" ? (
-        <MarketplaceInvitePage />
       ) : (
-        <section className="fm-unavailable"><h2>{TABS.find(([value]) => value === tab)?.[1]}</h2>
-          <p>This marketplace section is coming soon.</p></section>
+        <MarketplaceInvitePage />
       )}
     </div>
   );

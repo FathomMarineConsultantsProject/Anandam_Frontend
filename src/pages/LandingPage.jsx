@@ -1,3 +1,5 @@
+import { useAuth } from '../context/AuthContext';
+import { HOME_PATH } from '../utils/authRedirect';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -182,6 +184,7 @@ function BackgroundVideo({ className, src, poster, preload = 'metadata' }) {
 
 function LandingPage() {
   const navigate = useNavigate();
+  const { authenticated } = useAuth();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -221,7 +224,12 @@ function LandingPage() {
 
   const openSignup = () => {
     setIsMenuOpen(false);
-    navigate('/signup');
+    navigate(authenticated ? HOME_PATH : '/signup');
+  };
+
+  const openApp = () => {
+    setIsMenuOpen(false);
+    navigate(HOME_PATH);
   };
 
   return (
@@ -258,9 +266,9 @@ function LandingPage() {
             <button
               type="button"
               className="anandam-floating-nav__login"
-              onClick={openLogin}
+              onClick={authenticated ? openApp : openLogin}
             >
-              Login
+              {authenticated ? 'Open Anandum' : 'Login'}
             </button>
           </nav>
 
@@ -414,7 +422,7 @@ function LandingPage() {
                     className="anandam-button anandam-button--primary"
                     onClick={openSignup}
                   >
-                    Start Your Wellness Journey
+                    {authenticated ? 'Continue to Anandum' : 'Start Your Wellness Journey'}
                   </button>
                 </div>
               </div>
@@ -520,7 +528,7 @@ function LandingPage() {
               className="anandam-button anandam-button--light"
               onClick={openSignup}
             >
-              Get Started Today
+              {authenticated ? 'Open Anandum' : 'Get Started Today'}
             </button>
           </div>
 

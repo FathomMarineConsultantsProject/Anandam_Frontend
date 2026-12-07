@@ -37,7 +37,6 @@ import {
 
 import {
   getStoredToken,
-  hasCompletedMoodGate,
 } from "../../utils/storage";
 
 import {
@@ -81,6 +80,7 @@ const PUBLIC_OR_GATE_PATHS = [
   "/signup",
   "/forgot-password",
   "/mood-quick",
+  "/welcome",
   "/practitioner/onboarding",
 ];
 
@@ -431,8 +431,7 @@ export default function WorkRestReminder() {
     normalUser &&
     isEligiblePath(
       location.pathname
-    ) &&
-    hasCompletedMoodGate();
+    );
 
 
   // ==========================================================
@@ -915,12 +914,6 @@ export default function WorkRestReminder() {
   ]);
 
 
-  // ==========================================================
-  // FULL MOOD CHECK-IN EVENT
-  // The quick login mood gate is handled automatically when
-  // /mood-quick redirects to /dashboard and hasCompletedMoodGate()
-  // becomes true.
-  // ==========================================================
 
   useEffect(() => {
     function handleMoodCompleted() {

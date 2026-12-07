@@ -4,32 +4,35 @@ import { formatDateTime } from "../../utils/bookingFormat";
 
 const POLL_MS = 5000;
 
-export default function SessionChat({ inquiryId, otherName, closed }) {
+export default function SessionChat({ inquiryId, otherName, closed, paused = false, signal = 0, onSent, title, note }) {
   const [messages, setMessages] = useState(null);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [online, setOnline] = useState(null);
   const logRef = useRef(null);
   const count = messages?.length || 0;
 
   const load = useCallback(() => getMessages(inquiryId)
     .then((data) => {
       setMessages(data.messages);
+      setOnline(data.therapistOnline);
       setError("");
     })
     .catch((err) => setError(err?.message || "Unable to load messages.")), [inquiryId]);
 
   useEffect(() => {
+    if (paused) return undefined;
     load();
     const timer = window.setInterval(() => {
       if (!document.hidden) load();
     }, POLL_MS);
     return () => window.clearInterval(timer);
-  }, [load]);
+  }, [load, paused, signal]);
 
   useEffect(() => {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
-  }, [count]);
+  }, [count, paused]);
 
   async function submit(event) {
     event.preventDefault();
@@ -39,6 +42,7 @@ export default function SessionChat({ inquiryId, otherName, closed }) {
       setSending(true);
       await sendMessage(inquiryId, body);
       setDraft("");
+      onSent?.();
       await load();
     } catch (err) {
       setError(err?.message || "Unable to send your message.");
@@ -49,8 +53,11 @@ export default function SessionChat({ inquiryId, otherName, closed }) {
 
   return (
     <section className="bk-card" id="messages">
-      <h2>Messages with {otherName}</h2>
-      <p className="bk-muted">Messages are encrypted when sent and stored.</p>
+      <h2>{title || `Messages with ${otherName}`}</h2>
+      {typeof online === "boolean" && (
+        <p className={`bk-presence${online ? " is-online" : ""}`} role="status">{title ? `${otherName} is ${online ? "online" : "offline"}` : online ? "Online" : "Offline"}</p>
+      )}
+      <p className="bk-muted">{note || "Messages are encrypted when sent and stored."}</p>
       <div className="bk-chat" ref={logRef} role="log" aria-live="polite">
         {messages === null && !error && <p className="bk-muted">Loading messages…</p>}
         {messages?.length === 0 && <p className="bk-muted">No messages yet.</p>}

@@ -1,0 +1,20 @@
+.aalaya-hero { box-sizing: border-box; width: 100%; max-width: 100%; min-height: 0; margin: 0 0 8px; }
+@media (max-width: 640px) { .aalaya-hero { aspect-ratio: 16 / 9; } }
+.aalaya-intro { display: grid; justify-items: center; gap: 8px; padding: 26px 0 18px; text-align: center; }
+.aalaya-intro h2 { max-width: 760px; margin: 6px 0 0; color: #0c1421; font-size: clamp(1.4rem, 2.2vw, 1.8rem); font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.aalaya-intro p { max-width: 640px; margin: 0; color: #60657c; font-size: 0.9375rem; line-height: 1.55; text-wrap: pretty; }
+.aalaya-pillars { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 4px; list-style: none; border-radius: 24px; background: #f3eadf; }
+.aalaya-pillars li { padding: 7px 14px; border-radius: 20px; background: #fff; color: #5b3a2e; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+.aalaya-collection { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin: 4px 0 20px; padding: 22px 26px; border: 1px solid var(--stay-line, #e7ddcd); border-radius: 16px; background: linear-gradient(120deg, #fbf4ea, #f6ece1); }
+.aalaya-collection h2 { margin: 2px 0 2px; font-size: 1.5rem; font-weight: 600; line-height: 1.25; color: #3a1d14; }
+.aalaya-collection p { margin: 0; color: #5c4a41; line-height: 1.5; }
+.aalaya-eyebrow { color: var(--stay-brand, #712e1e) !important; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+.aalaya-tagline { margin-bottom: 6px !important; color: #712e1e !important; font-style: italic; }
+.aalaya-together { display: grid; gap: 10px; justify-items: start; max-width: 320px; }
+.aalaya-together .stay-button { text-decoration: none; }
+.aalaya-brand { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 6px; margin: 28px 0 8px; padding-top: 20px; border-top: 1px solid var(--stay-line, #e7ddcd); color: #7a6a60; font-size: 0.8125rem; letter-spacing: 0.04em; }
+.aalaya-brand strong { color: #3a1d14; font-size: 0.9375rem; letter-spacing: 0.3em; text-transform: uppercase; }
+@media (max-width: 640px) {
+  .aalaya-collection { padding: 18px; }
+  .aalaya-pillars li { padding: 6px 10px; letter-spacing: 0.08em; }
+}
