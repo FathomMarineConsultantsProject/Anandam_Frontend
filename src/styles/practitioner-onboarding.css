@@ -195,3 +195,4 @@
   .po-avatar-popover { left: 0; top: 104px; width: min(420px, calc(100vw - 64px)); }
   .po-photo-row.is-avatar-open { margin-bottom: 285px; }
 }
+.po-photo-actions { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }

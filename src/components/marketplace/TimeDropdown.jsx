@@ -1,147 +1,63 @@
-import {
-  useMemo,
-} from "react";
-
-function createOptions(
-  interval = 15
-) {
-  const values = [];
-
-  for (
-    let minuteOfDay = 0;
-    minuteOfDay <
-    24 * 60;
-    minuteOfDay +=
-    interval
-  ) {
-    const hour =
-      Math.floor(
-        minuteOfDay /
-          60
-      );
-
-    const minute =
-      minuteOfDay %
-      60;
-
-    const value =
-      `${String(
-        hour
-      ).padStart(
-        2,
-        "0"
-      )}:${String(
-        minute
-      ).padStart(
-        2,
-        "0"
-      )}`;
-
-    const hour12 =
-      hour % 12 ||
-      12;
-
-    const period =
-      hour < 12
-        ? "AM"
-        : "PM";
-
-    const label =
-      `${String(
-        hour12
-      ).padStart(
-        2,
-        "0"
-      )}:${String(
-        minute
-      ).padStart(
-        2,
-        "0"
-      )} ${period}`;
-
-    values.push({
-      value,
-      label,
-    });
-  }
-
-  return values;
-}
+import { useId, useState } from "react";
+import { formatTimeLabel, parseTime, splitTime } from "../../utils/timeInput";
+import "../../styles/bookings.css";
 
 export default function TimeDropdown({
   value = "",
   onChange,
-  placeholder = "Select time",
+  placeholder = "e.g. 9:30",
   required = false,
   disabled = false,
   minTime = "",
 }) {
-  const options =
-    useMemo(
-      () =>
-        createOptions(
-          15
-        ),
-      []
-    );
+  const hintId = useId();
+  const [draft, setDraft] = useState(() => ({ ...splitTime(value), emitted: value }));
 
-  const filtered =
-    minTime
-      ? options.filter(
-          (
-            option
-          ) =>
-            option.value >
-            minTime
-        )
-      : options;
+  if (value !== draft.emitted) {
+    setDraft({ ...splitTime(value, draft.period), emitted: value });
+  }
+
+  function update(text, period) {
+    const parsed = parseTime(text, period);
+    const valid = parsed && (!minTime || parsed > minTime) ? parsed : "";
+    setDraft({ text, period: parsed && Number(text.split(/[:.]/)[0]) > 12 ? splitTime(parsed).period : period, emitted: valid });
+    onChange?.(valid);
+  }
+
+  function tidy() {
+    const parsed = parseTime(draft.text, draft.period);
+    if (parsed) setDraft({ ...splitTime(parsed), emitted: draft.emitted });
+  }
+
+  const parsed = parseTime(draft.text, draft.period);
+  let hint = "";
+  if (draft.text && !parsed) hint = "Enter a time such as 9:30.";
+  else if (parsed && minTime && parsed <= minTime) hint = `Choose a time after ${formatTimeLabel(minTime)}.`;
 
   return (
-    <select
-      className="mk-time-select"
-      value={
-        value
-      }
-      onChange={(
-        event
-      ) =>
-        onChange?.(
-          event.target
-            .value
-        )
-      }
-      required={
-        required
-      }
-      disabled={
-        disabled
-      }
-    >
-      <option
-        value=""
-        disabled={
-          required
-        }
-      >
-        {placeholder}
-      </option>
-
-      {filtered.map(
-        (
-          option
-        ) => (
-          <option
-            key={
-              option.value
-            }
-            value={
-              option.value
-            }
-          >
-            {option.label}
-          </option>
-        )
-      )}
-    </select>
+    <span className="bk-time">
+      <span className="bk-time-fields">
+        <input
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          aria-label="Time"
+          aria-describedby={hint ? hintId : undefined}
+          aria-invalid={Boolean(hint)}
+          value={draft.text}
+          placeholder={placeholder}
+          maxLength={5}
+          required={required}
+          disabled={disabled}
+          onChange={(event) => update(event.target.value, draft.period)}
+          onBlur={tidy}
+        />
+        <select aria-label="AM or PM" value={draft.period} disabled={disabled} onChange={(event) => update(draft.text, event.target.value)}>
+          <option value="AM">AM</option>
+          <option value="PM">PM</option>
+        </select>
+      </span>
+      {hint && <small id={hintId} className="bk-error">{hint}</small>}
+    </span>
   );
 }

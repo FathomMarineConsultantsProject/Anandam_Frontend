@@ -1,7 +1,6 @@
 const TOKEN_KEY = "token";
 const REFRESH_TOKEN_KEY = "refreshToken";
 const USER_KEY = "user";
-const MOOD_GATE_KEY = "anandam_post_login_mood_done";
 
 export function saveAuthSession(session) {
   const token =
@@ -52,7 +51,6 @@ const ACCOUNT_LOCAL_KEYS = [
 ];
 
 const ACCOUNT_SESSION_KEYS = [
-  MOOD_GATE_KEY,
   "anandam:wellbeing-entry-access",
 ];
 
@@ -95,26 +93,4 @@ export function getStoredUser() {
 
 export function isAuthenticated() {
   return Boolean(getStoredToken());
-}
-
-export function resetMoodGate() {
-  sessionStorage.setItem(
-    MOOD_GATE_KEY,
-    "false"
-  );
-}
-
-export function completeMoodGate() {
-  sessionStorage.setItem(
-    MOOD_GATE_KEY,
-    "true"
-  );
-}
-
-export function hasCompletedMoodGate() {
-  return (
-    sessionStorage.getItem(
-      MOOD_GATE_KEY
-    ) === "true"
-  );
 }

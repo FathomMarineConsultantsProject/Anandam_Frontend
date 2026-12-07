@@ -267,6 +267,8 @@
 .pp-button:hover:not(:disabled) { background: #5c2417; }
 .pp-button:disabled { opacity: 0.48; cursor: not-allowed; }
 .pp-button-wide { width: 100%; }
+.pp-button-outline { margin-top: 8px; background: transparent; color: var(--pp-primary); }
+.pp-button.pp-button-outline:hover:not(:disabled) { background: #fbf6f3; }
 
 .pp-back:focus-visible,
 .pp-mode:focus-visible,

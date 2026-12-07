@@ -6,6 +6,7 @@ import {
 } from "react";
 
 import {
+  Link,
   useLocation,
   useNavigate,
 } from "react-router-dom";
@@ -22,6 +23,7 @@ import PractitionerSessionCard from "../components/practitioner/PractitionerSess
 import PractitionerHistoryTable from "../components/practitioner/PractitionerHistoryTable";
 
 import "../styles/practitioner-marketplace.css";
+import "../styles/bookings.css";
 
 
 function EmptyState({
@@ -416,6 +418,13 @@ export default function PractitionerSessionsPage() {
             appointments and reschedule
             requests.
           </p>
+
+          <nav className="bk-actions" aria-label="Booking tools">
+            <Link className="bk-button" to="/marketplace/practitioner/availability">My availability</Link>
+            <Link className="bk-button bk-secondary" to="/app/inquiries?box=received">Booking requests</Link>
+            <Link className="bk-button bk-secondary" to="/app/earnings">Earnings and cash-out</Link>
+            <Link className="bk-button bk-secondary" to="/marketplace?tab=stays">Aalaya</Link>
+          </nav>
 
         </header>
 

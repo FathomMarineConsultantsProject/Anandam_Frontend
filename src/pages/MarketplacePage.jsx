@@ -628,12 +628,12 @@ export default function MarketplacePage() {
       <section className="mk-care-programmes" aria-label="Programmes for long contracts">
         <div className="mk-care-section-heading">
           <div><h2>Programmes For Long Contracts</h2><p>Weekly Support That Works On Ship Wi-Fi, From Sign-On To Sign-Off.</p></div>
-          <button type="button" className="mk-care-programme-cta" onClick={() => navigate("/marketplace?tab=programmes")}>Getaways & retreats near you ↗</button>
+          <button type="button" className="mk-care-programme-cta" onClick={() => navigate("/marketplace?tab=stays&category=retreats")}>Getaways & retreats near you ↗</button>
         </div>
         <div className="mk-care-programme-grid">
           {CARE_PROGRAMMES.map((programme) => (
             <button type="button" className="mk-care-programme-card" key={programme.title}
-              onClick={() => navigate("/marketplace?tab=programmes")}
+              onClick={() => navigate("/marketplace?tab=stays&category=retreats")}
               aria-label={`Explore programmes: ${programme.title}`}>
               <img src={programme.image}
                 alt="" loading="lazy" />
@@ -654,7 +654,7 @@ export default function MarketplacePage() {
             <li>Anonymous wellbeing reporting for crew support</li>
             <li>Crew choose their own support</li>
           </ul>
-          <button type="button" onClick={() => navigate("/marketplace?tab=programmes")}>Explore wellness programmes</button>
+          <button type="button" onClick={() => navigate("/marketplace?tab=stays&category=retreats")}>Explore wellness programmes</button>
         </article>
         <article className="mk-care-promo mk-care-promo-blue">
           <small>Homecoming retreats</small>

@@ -16,6 +16,7 @@ import {
 
 import "../styles/marketplace.css";
 import "../styles/practitioner-profile-own.css";
+import PhotoUpload from "../components/practitioner/PhotoUpload";
 
 const EMPTY = "Not added";
 
@@ -124,6 +125,7 @@ function OwnProfile() {
           <h1>{name}</h1>
           <p>{[profile.professionalTitle, profile.practitionerType].filter(Boolean).join(" · ") || EMPTY}</p>
           <p className="ppo-status" role="status">{describePractitionerStatus(profile)}</p>
+          <PhotoUpload label={profile.profileImageUrl ? "Change photo" : "Upload photo"} onUploaded={setProfile} />
         </div>
         <div className="ppo-actions">
           <button type="button" className="mk-primary-button" onClick={() => navigate("/practitioner/onboarding")}>

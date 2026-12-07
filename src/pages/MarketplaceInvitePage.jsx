@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Mail, MessageCircle, MessageSquare, Send, ArrowRight, Users, AlertCircle, Inbox, ExternalLink, Copy, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { invitationsApi } from '../api/invitationsApi';
 // The artwork is already present in the project's src/assets/invitationpage folder.
 // These are the ORIGINAL Figma PNGs, not temporary screenshot crops.
@@ -259,6 +260,11 @@ export default function MarketplaceInvitePage() {
         className={`ai-type-card ${kind === item.value ? 'selected' : ''}`} onClick={() => setKindValue(item.value)}>
         <img src={item.art} alt="" /><strong>{item.title}</strong><span>{item.detail}</span>
       </button>)}</div>
+      {kind === 'FAMILY' && <div className="ai-family-note" role="note">
+        <p><strong>This invites them to Anandüm only.</strong> They get their own account and are not added to your family.</p>
+        <p>To add someone to your family, create a family invitation instead.</p>
+        <Link to="/family">Open My family <ArrowRight size={14} aria-hidden="true" /></Link>
+      </div>}
       <div className="ai-two-panel">
         <form className="ai-form-panel" onSubmit={singleSend}>
           <div className="ai-group"><div className="ai-label">{kind === 'PRACTITIONER' ? 'What Do They Do?' : kind === 'RESORT' ? 'What Kind Of Place?' : 'How Do You Know Them?' } <b>*</b></div>

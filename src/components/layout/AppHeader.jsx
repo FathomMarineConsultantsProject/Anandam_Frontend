@@ -6,9 +6,12 @@ import {
 
 import {
   ClipboardCheck,
+  MessageSquare,
+  Percent,
   LogOut,
   Minus,
   Plus,
+  Smile,
   User,
 } from "lucide-react";
 
@@ -34,6 +37,8 @@ import {
 import {
   apiRequest,
 } from "../../api/client";
+
+import NotificationBell from "./NotificationBell";
 
 import anandamLogo
   from "../../assets/anandum logo.png";
@@ -663,12 +668,7 @@ function AppHeader() {
   // =====================================================
 
   function handleLogoClick() {
-    navigate("/");
-  }
-
-
-  function handleNotifications() {
-    // Notification behaviour can be connected later.
+    navigate("/dashboard");
   }
 
 
@@ -1009,21 +1009,7 @@ function AppHeader() {
 
           {/* NOTIFICATION */}
 
-          <button
-            type="button"
-            className="anandam-app-header__notification"
-            onClick={
-              handleNotifications
-            }
-            aria-label="Notifications"
-          >
-            <img
-              src={bellIcon}
-              alt=""
-              aria-hidden="true"
-              className="anandam-app-header__notification-icon"
-            />
-          </button>
+          <NotificationBell icon={bellIcon} />
 
 
           {/* PROFILE */}
@@ -1131,6 +1117,68 @@ function AppHeader() {
                     My Profile
                   </span>
                 </button>
+
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="anandam-app-profile-menu__item"
+                  onClick={() => {
+                    setProfileOpen(false);
+                    navigate("/mood-quick");
+                  }}
+                >
+                  <Smile
+                    size={17}
+                    strokeWidth={1.7}
+                  />
+
+                  <span>
+                    Mood check-in
+                  </span>
+                </button>
+
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="anandam-app-profile-menu__item"
+                  onClick={() => {
+                    setProfileOpen(false);
+                    navigate("/app/inquiries");
+                  }}
+                >
+                  <MessageSquare
+                    size={17}
+                    strokeWidth={1.7}
+                  />
+
+                  <span>
+                    Inquiries
+                  </span>
+                </button>
+
+
+                {getStoredAuthUser()?.role === "SUPER_ADMIN" && (
+                  <button
+                  type="button"
+                  role="menuitem"
+                  className="anandam-app-profile-menu__item"
+                  onClick={() => {
+                    setProfileOpen(false);
+                    navigate("/admin/platform");
+                  }}
+                >
+                  <Percent
+                    size={17}
+                    strokeWidth={1.7}
+                  />
+
+                  <span>
+                    Platform fees
+                  </span>
+                </button>
+                )}
 
 
                 {getStoredAuthUser()?.role === "SUPER_ADMIN" && (

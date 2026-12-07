@@ -253,7 +253,7 @@ export default function VideoLobby({
     appointment
       ?.enquiry
       ?.supportTopic
-      ? `${appointment.enquiry.supportTopic} session`
+      ? `${appointment.enquiry.supportTopic.replace(/\s*session\s*$/i, "")} session`
       : "Wellbeing session";
 
 

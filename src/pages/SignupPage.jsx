@@ -2,13 +2,19 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import {
+  needsCode,
   registerUser,
+  resendCode,
+  verifyRegistrationCode,
 } from "../api/authApi";
+import OtpStep from "../components/auth/OtpStep";
+import PasswordRules from "../components/auth/PasswordRules";
+import { emailProblem, passwordProblem } from "../utils/validation";
 
 import {
   getUserFriendlyError,
 } from "../api/client";
-import { resetMoodGate } from "../utils/storage";
+import { HOME_PATH, safeNextPath, withNext } from "../utils/authRedirect";
 import { beginResortSignup } from "../api/resortSignupDraft";
 
 import leafFrame11 from "../assets/loginpage/Property 1=Frame 11.png";
@@ -54,7 +60,6 @@ const RESORT_SLIDES = [
 ];
 
 const LEAF_FRAME_INTERVAL_MS = 1500;
-const MIN_PASSWORD_LENGTH = 8;
 
 function EyeIcon({ passwordVisible }) {
   if (passwordVisible) {
@@ -235,6 +240,7 @@ function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [accountType, setAccountType] = useState("USER");
+  const [challenge, setChallenge] = useState(null);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -269,17 +275,37 @@ function SignupPage() {
 
     if (!normalizedEmail) {
       errors.email = "Email is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      errors.email = "Enter a valid email address.";
+    } else if (emailProblem(normalizedEmail)) {
+      errors.email = emailProblem(normalizedEmail);
     }
 
-    if (!form.password) {
-      errors.password = "Password is required.";
-    } else if (form.password.length < MIN_PASSWORD_LENGTH) {
-      errors.password = `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
+    if (passwordProblem(form.password)) {
+      errors.password = passwordProblem(form.password);
     }
 
     return errors;
+  }
+
+  function finishSignup(signupData) {
+    if (accountType === "RESORT_OWNER") {
+      beginResortSignup({
+        fullName: form.fullName.trim(),
+        email: form.email.trim(),
+        accessToken: signupData.accessToken,
+      });
+      navigate("/resort/onboarding", { replace: false });
+      return;
+    }
+
+    if (signupData?.user?.role === "PRACTITIONER") {
+      navigate("/practitioner/onboarding", { replace: true });
+      return;
+    }
+
+    navigate(
+      safeNextPath(new URLSearchParams(window.location.search).get("next")) || HOME_PATH,
+      { replace: true }
+    );
   }
 
   async function handleSubmit(event) {
@@ -301,32 +327,22 @@ function SignupPage() {
     const fullName = form.fullName.trim();
     const email = form.email.trim();
 
-    // RESORT_OWNER: collect the listing first. Do not create a backend account here.
-    // Sensitive signup details stay in memory (not in the URL or localStorage).
-    if (accountType === "RESORT_OWNER") {
-      beginResortSignup({ fullName, email, password: form.password });
-      navigate("/resort/onboarding", { replace: false });
-      return;
-    }
-
     setLoading(true);
 
     try {
-      const signupData =
-        await registerUser({
-          fullName,
-          email,
-          password: form.password,
-          accountType,
-        });
+      const started = await registerUser({
+        fullName,
+        email,
+        password: form.password,
+        accountType,
+      });
 
-      if (signupData?.user?.role === "PRACTITIONER") {
-        navigate("/practitioner/onboarding", { replace: true });
+      if (needsCode(started)) {
+        setChallenge(started);
         return;
       }
 
-      resetMoodGate();
-      navigate("/mood-quick", { replace: true });
+      finishSignup(started);
     } catch (error) {
       const message = getUserFriendlyError(
         error,
@@ -383,6 +399,19 @@ function SignupPage() {
           {accountType === "RESORT_OWNER" ? <ResortSlideshow /> : <AnimatedLeaf />}
         </section>
 
+        {challenge ? (
+          <section className="anandam-signup-panel" aria-label="Verify your email">
+            <OtpStep
+              heading="Verify your email"
+              intro="One last step to create your account."
+              challenge={challenge}
+              submitLabel="Verify and create account"
+              onVerify={async (code) => finishSignup(await verifyRegistrationCode({ challengeId: challenge.challengeId, code }))}
+              onResend={() => resendCode(challenge.challengeId)}
+              onBack={() => setChallenge(null)}
+            />
+          </section>
+        ) : (
         <section
           className="anandam-signup-panel"
           aria-labelledby="signup-title"
@@ -553,6 +582,8 @@ function SignupPage() {
                     {fieldErrors.password}
                   </span>
                 )}
+
+                <PasswordRules value={form.password} id="signup-password-rules" />
               </div>
             </div>
 
@@ -580,11 +611,12 @@ function SignupPage() {
 
               <p className="anandam-signup-login-offer">
                 <span>Already have an account?</span>
-                <Link to="/login">Sign in</Link>
+                <Link to={withNext("/login", new URLSearchParams(window.location.search).get("next"))}>Sign in</Link>
               </p>
             </div>
           </form>
         </section>
+        )}
       </main>
     </div>
   );

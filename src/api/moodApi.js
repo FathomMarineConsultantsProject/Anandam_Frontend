@@ -103,7 +103,7 @@ export async function getMoodPageData() {
   try {
     const response =
       await apiRequest(
-        "/mood/history?type=QUICK&limit=20",
+        "/mood/history?limit=20",
         {
           method: "GET",
         }
@@ -269,6 +269,16 @@ export async function submitMoodCheck(
           ),
       },
   };
+}
+
+export async function claimMoodPrompt() {
+  const response = await apiRequest("/mood/prompt/claim", { method: "POST" });
+  return response?.data;
+}
+
+export async function dismissMoodPrompt() {
+  const response = await apiRequest("/mood/prompt/dismiss", { method: "POST" });
+  return response?.data;
 }
 
 /* =====================================================

@@ -1,3 +1,5 @@
+import PasswordRules from "../components/auth/PasswordRules";
+import { passwordProblem } from "../utils/validation";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -18,7 +20,6 @@ import "../styles/forgot-password.css";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const OTP_LENGTH = 6;
-const MIN_PASSWORD_LENGTH = 8;
 const DEFAULT_RESEND_SECONDS = 60;
 const LEAF_FRAME_INTERVAL_MS = 1500;
 
@@ -255,7 +256,7 @@ export default function ForgotPasswordPage() {
     const errors = {};
 
     if (!newPassword) errors.newPassword = "New password is required.";
-    else if (newPassword.length < MIN_PASSWORD_LENGTH) errors.newPassword = "Password must contain at least 8 characters.";
+    else if (passwordProblem(newPassword)) errors.newPassword = passwordProblem(newPassword);
 
     if (!confirmPassword) errors.confirmPassword = "Confirm your new password.";
     else if (newPassword && confirmPassword !== newPassword) errors.confirmPassword = "Passwords do not match.";
@@ -277,7 +278,7 @@ export default function ForgotPasswordPage() {
     }
   }
 
-  const passwordValid = newPassword.length >= MIN_PASSWORD_LENGTH;
+  const passwordValid = !passwordProblem(newPassword);
 
   if (step === "email") {
     return (
@@ -355,11 +356,12 @@ export default function ForgotPasswordPage() {
             <div className="anandam-forgot-password-field">
               <label htmlFor="new-password">New Password</label>
               <div className={`anandam-forgot-password-control${fieldErrors.newPassword ? " has-error" : ""}`}>
-                <input id="new-password" type={showNewPassword ? "text" : "password"} autoComplete="new-password" placeholder="At least 8 characters" value={newPassword} onChange={(e) => { setNewPassword(e.target.value); setFieldErrors((x) => ({ ...x, newPassword: "" })); setApiError(""); }} disabled={loading} />
+                <input id="new-password" type={showNewPassword ? "text" : "password"} autoComplete="new-password" placeholder="Create a strong password" value={newPassword} onChange={(e) => { setNewPassword(e.target.value); setFieldErrors((x) => ({ ...x, newPassword: "" })); setApiError(""); }} disabled={loading} />
                 <button type="button" className="anandam-forgot-password-toggle" onClick={() => setShowNewPassword((v) => !v)} aria-label={showNewPassword ? "Hide new password" : "Show new password"}><EyeIcon hidden={showNewPassword} /></button>
               </div>
               <div className={`anandam-forgot-password-rule${passwordValid ? " is-valid" : ""}`}><CheckIcon /><span>At least 8 characters</span></div>
               {fieldErrors.newPassword && <span className="anandam-forgot-field-error" role="alert">{fieldErrors.newPassword}</span>}
+              <PasswordRules value={newPassword} />
             </div>
 
             <div className="anandam-forgot-password-field">

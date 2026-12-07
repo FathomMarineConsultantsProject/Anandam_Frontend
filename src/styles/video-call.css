@@ -1364,3 +1364,164 @@
   }
 
 }
+
+.vc-screen-tile video,
+.vc-participant-tile.vc-screen-tile video {
+  object-fit: contain;
+  background: #000;
+}
+
+.vc-screen-tile .vc-participant-name {
+  top: 12px;
+  bottom: auto;
+}
+
+.vc-pip-stack.is-sharing {
+  display: flex;
+  gap: 8px;
+}
+
+.vc-pip-stack.is-sharing .vc-pip-tile {
+  width: 180px;
+  height: 104px;
+}
+
+.vc-icon-button {
+  position: relative;
+  background: #2a2a2a;
+  color: #fff;
+}
+
+.vc-icon-button.is-on {
+  background: #c9a662;
+  color: #1c1c1c;
+}
+
+.vc-icon-button.is-unsupported {
+  opacity: 0.55;
+}
+
+.vc-unread {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 19px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ef3d4e;
+  color: #fff;
+  font-size: 11px;
+  line-height: 19px;
+}
+
+.vc-share-error {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  display: flex;
+  gap: 10px;
+  width: min(380px, calc(100vw - 32px));
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid #efc1b7;
+  border-radius: 8px;
+  background: #fff2ef;
+  color: #8b3522;
+  font-size: 13px;
+  transform: translateX(-50%);
+}
+
+.vc-controls .vc-share-error button {
+  min-width: 24px;
+  height: 24px;
+  background: transparent;
+  color: inherit;
+}
+
+.vc-chat {
+  position: fixed;
+  z-index: 40;
+  top: 76px;
+  right: 16px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+}
+
+.vc-chat[hidden] {
+  display: none;
+}
+
+.vc-chat-close {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 10px;
+}
+
+.vc-chat .bk-card h2 {
+  padding-right: 44px;
+}
+
+.vc-chat .bk-card > .bk-muted {
+  font-size: 0.78125rem;
+}
+
+.vc-chat .bk-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
+  padding: 14px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.16);
+}
+
+.vc-chat .bk-chat {
+  flex: 1;
+  max-height: none;
+  min-height: 0;
+}
+
+@media (min-width: 1000px) {
+  .vc-room-page.has-chat {
+    padding-right: 376px;
+  }
+}
+
+@media (max-width: 720px) {
+  .vc-chat {
+    top: 68px;
+    right: 8px;
+    bottom: 176px;
+    left: 8px;
+    width: auto;
+  }
+
+  .vc-pip-stack.is-sharing .vc-pip-tile {
+    width: 104px;
+    height: 68px;
+  }
+
+  .vc-control-button,
+  .vc-end-button,
+  .vc-control-image {
+    width: 42px;
+    height: 42px;
+  }
+
+  .vc-control-button {
+    flex-basis: 42px;
+  }
+
+  .vc-controls .vc-control-button {
+    min-width: 42px;
+  }
+
+  .vc-controls {
+    width: max-content;
+    max-width: calc(100vw - 16px);
+    gap: 6px;
+  }
+}

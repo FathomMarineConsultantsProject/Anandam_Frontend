@@ -1,4 +1,7 @@
-import { useEffect } from "react";
+import PresenceBeat from "./components/PresenceBeat";
+import MoodPrompt from "./components/mood/MoodPrompt";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import { SignedOutOnly, ToSignIn } from "./components/auth/AuthRoutes";
 
 import {
   BrowserRouter,
@@ -38,6 +41,9 @@ import WellbeingQuestionnairePage from "./pages/WellbeingQuestionnairePage";
 import MarketplaceEntryPage from "./pages/MarketplaceEntryPage";
 import MarketplaceHubPage from "./pages/MarketplaceHubPage";
 import ResortPublicDetailPage from "./pages/ResortPublicDetailPage";
+import MarketplaceRetreatPage from "./pages/MarketplaceRetreatPage";
+import FamilyPage from "./pages/FamilyPage";
+import FamilyJoinPage from "./pages/FamilyJoinPage";
 import PractitionerMarketplacePage from "./pages/PractitionerMarketplacePage";
 import PractitionerSessionsPage from "./pages/PractitionerSessionsPage";
 import PractitionerEnquiryDetailsPage from "./pages/PractitionerEnquiryDetailsPage";
@@ -56,6 +62,12 @@ import PractitionerOwnProfilePage from "./pages/PractitionerOwnProfilePage";
 import AdminPractitionersPage from "./pages/AdminPractitionersPage";
 
 import AppLayout from "./components/layout/AppLayout";
+import InquiriesPage from "./pages/InquiriesPage";
+import InquiryDetailPage from "./pages/InquiryDetailPage";
+import AdminPlatformPage from "./pages/AdminPlatformPage";
+import BookSessionPage from "./pages/BookSessionPage";
+import AvailabilityPage from "./pages/AvailabilityPage";
+import EarningsPage from "./pages/EarningsPage";
 
 import JournalPage
   from "./pages/JournalPage";
@@ -91,7 +103,6 @@ import WorkRestReminder
   from "./components/reminders/WorkRestReminder";
 
 import WelcomeLoadingPage from "./pages/WelcomeLoadingPage";
-import "./styles/my-property-sidebar-fix.css";
 
 
 /* =====================================================
@@ -120,11 +131,8 @@ import WellbeingAccessModal
 
 
 import {
-  hasCompletedMoodGate,
-  isAuthenticated,
   getStoredToken,
   getStoredUser,
-  clearAccountSessionState,
 } from "./utils/storage";
 
 import {
@@ -157,31 +165,8 @@ function practitionerNeedsOnboarding() {
 function RequireAuth({
   children,
 }) {
-  const location =
-    useLocation();
-
-  const token =
-    getStoredToken();
-
-
-  if (!token) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-      />
-    );
-  }
-
-
-  // The welcome and quick mood screens are available to every logged-in role.
-  // Other authenticated pages require the quick check-in first.
-  const isLoginJourneyPage =
-    location.pathname === "/welcome" ||
-    location.pathname === "/mood-quick";
-
-  if (!isLoginJourneyPage && !hasCompletedMoodGate()) {
-    return <Navigate to="/mood-quick" replace />;
+  if (!getStoredToken()) {
+    return <ToSignIn />;
   }
 
   return children;
@@ -258,20 +243,12 @@ function RequirePractitioner({
   const location =
     useLocation();
 
-  const token =
-    getStoredToken();
-
   const user =
     getStoredAuthUser();
 
 
-  if (!token) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-      />
-    );
+  if (!getStoredToken()) {
+    return <ToSignIn />;
   }
 
 
@@ -286,14 +263,6 @@ function RequirePractitioner({
     );
   }
 
-
-  // Keep the login quick mood check-in mandatory for practitioners too.
-  if (
-    location.pathname !== "/practitioner/onboarding" &&
-    !hasCompletedMoodGate()
-  ) {
-    return <Navigate to="/mood-quick" replace />;
-  }
 
   if (
     practitionerNeedsOnboarding() &&
@@ -337,27 +306,14 @@ function RequirePractitionerSiteAccess({
 function RequireNormalUser({
   children,
 }) {
-  const token =
-    getStoredToken();
-
   const user =
     getStoredAuthUser();
 
 
-  if (!token) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-      />
-    );
+  if (!getStoredToken()) {
+    return <ToSignIn />;
   }
 
-
-  // All signed-in roles complete the quick mood check-in before browsing.
-  if (!hasCompletedMoodGate()) {
-    return <Navigate to="/mood-quick" replace />;
-  }
 
   if (
     user?.role ===
@@ -394,57 +350,6 @@ function RequireNormalUserSiteAccess({
 
 
 /* =====================================================
-   FIRST QUICK MOOD PAGE
-   ALWAYS FREE
-   ===================================================== */
-
-function MoodQuickEntry() {
-  // Normal users, practitioners and resort owners all complete this page.
-  return <MoodPage />;
-}
-
-
-/* =====================================================
-   DASHBOARD GATE
-
-   First login:
-   QUICK mood -> dashboard.
-
-   Dashboard itself does NOT require
-   the 30-day site subscription.
-   ===================================================== */
-
-function RequireMoodBeforeDashboard({
-  children,
-}) {
-  if (!isAuthenticated()) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-      />
-    );
-  }
-
-
-  // No role, including PRACTITIONER, bypasses the mood gate.
-  if (
-    !hasCompletedMoodGate()
-  ) {
-    return (
-      <Navigate
-        to="/mood-quick"
-        replace
-      />
-    );
-  }
-
-
-  return children;
-}
-
-
-/* =====================================================
    MARKETPLACE ROLE ENTRY
    ===================================================== */
 
@@ -456,7 +361,7 @@ function MarketplaceRoleEntry() {
   if (
     user?.role ===
       "PRACTITIONER" &&
-      !["experiences", "invite"].includes(
+      !["experiences", "invite", "stays", "families", "programmes", "children"].includes(
         new URLSearchParams(window.location.search).get("tab")
       )
   ) {
@@ -500,46 +405,12 @@ function ProfileEntry() {
 /* UI guard only. The API enforces the SUPER_ADMIN role. */
 function RequireSuperAdmin({ children }) {
   if (!getStoredToken()) {
-    return <Navigate to="/login" replace />;
-  }
-  if (!hasCompletedMoodGate()) {
-    return <Navigate to="/mood-quick" replace />;
+    return <ToSignIn />;
   }
   if (getStoredAuthUser()?.role !== "SUPER_ADMIN") {
     return <Navigate to="/dashboard" replace />;
   }
   return children;
-}
-
-
-/* Another tab signed out or switched account: drop this tab's state. */
-function useAccountSync() {
-  useEffect(() => {
-    function handleStorage(event) {
-      if (event.key !== "anandam_auth_user") {
-        return;
-      }
-
-      const readId = (value) => {
-        try {
-          return JSON.parse(value || "null")?.id ?? null;
-        } catch {
-          return null;
-        }
-      };
-
-      const previousId = readId(event.oldValue);
-
-      // Signing in replaces the value in two steps (remove, then set).
-      if (previousId && previousId !== readId(event.newValue)) {
-        clearAccountSessionState();
-        window.location.reload();
-      }
-    }
-
-    window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
-  }, []);
 }
 
 
@@ -550,7 +421,7 @@ function useAccountSync() {
 /* Resort management uses the existing owner JWT and is not token-gated. */
 function RequireResortOwner({ children }) {
   if (!getStoredToken()) {
-    return <Navigate to="/login" replace />;
+    return <ToSignIn />;
   }
   // Match the role source used by BottomNav (authApi first).
   // The generic storage user can be stale from a previous login.
@@ -558,21 +429,19 @@ function RequireResortOwner({ children }) {
   if (!["RESORT_OWNER", "SUPER_ADMIN"].includes(user?.role)) {
     return <Navigate to="/marketplace" replace />;
   }
-  // An owner also finishes mood check-in before using My Property.
-  if (!hasCompletedMoodGate()) {
-    return <Navigate to="/mood-quick" replace />;
-  }
   return children;
 }
 
 function AppRoutes() {
-  useAccountSync();
+  useAuth();
 
   return (
     <>
       <WellnessReminder />
 
       <WorkRestReminder />
+
+      <MoodPrompt />
 
       <SiteAccessModal />
 
@@ -587,21 +456,27 @@ function AppRoutes() {
         <Route
           path="/"
           element={
-            <LandingPage />
+            <SignedOutOnly key="landing">
+              <LandingPage />
+            </SignedOutOnly>
           }
         />
 
         <Route
           path="/login"
           element={
-            <LoginPage />
+            <SignedOutOnly key="login">
+              <LoginPage />
+            </SignedOutOnly>
           }
         />
 
         <Route
           path="/signup"
           element={
-            <SignupPage />
+            <SignedOutOnly key="signup">
+              <SignupPage />
+            </SignedOutOnly>
           }
         />
 
@@ -679,7 +554,7 @@ function AppRoutes() {
           path="/mood-quick"
           element={
             <RequireAuth>
-              <MoodQuickEntry />
+              <MoodPage />
             </RequireAuth>
           }
         />
@@ -693,9 +568,9 @@ function AppRoutes() {
         <Route
           path="/dashboard"
           element={
-            <RequireMoodBeforeDashboard>
+            <RequireAuth>
               <DashboardPage />
-            </RequireMoodBeforeDashboard>
+            </RequireAuth>
           }
         />
 
@@ -764,6 +639,85 @@ function AppRoutes() {
                 <PractitionerProfilePage preview />
               </AppLayout>
             </RequirePractitioner>
+          }
+        />
+
+        <Route
+          path="/app/inquiries"
+          element={
+            <RequireAuth>
+              <AppLayout>
+                <InquiriesPage />
+              </AppLayout>
+            </RequireAuth>
+          }
+        />
+
+        <Route
+          path="/app/inquiries/:inquiryId"
+          element={
+            <RequireAuth>
+              <AppLayout>
+                <InquiryDetailPage />
+              </AppLayout>
+            </RequireAuth>
+          }
+        />
+
+        <Route
+          path="/family"
+          element={
+            <RequireAuth>
+              <AppLayout>
+                <FamilyPage />
+              </AppLayout>
+            </RequireAuth>
+          }
+        />
+
+        <Route path="/family/join/:token" element={<FamilyJoinPage />} />
+
+        <Route
+          path="/app/earnings"
+          element={
+            <RequireAuth>
+              <AppLayout>
+                <EarningsPage />
+              </AppLayout>
+            </RequireAuth>
+          }
+        />
+
+        <Route
+          path="/marketplace/practitioner/availability"
+          element={
+            <RequirePractitioner>
+              <AppLayout>
+                <AvailabilityPage />
+              </AppLayout>
+            </RequirePractitioner>
+          }
+        />
+
+        <Route
+          path="/marketplace/practitioners/:slug/book"
+          element={
+            <RequireNormalUserSiteAccess>
+              <AppLayout>
+                <BookSessionPage />
+              </AppLayout>
+            </RequireNormalUserSiteAccess>
+          }
+        />
+
+        <Route
+          path="/admin/platform"
+          element={
+            <RequireSuperAdmin>
+              <AppLayout>
+                <AdminPlatformPage />
+              </AppLayout>
+            </RequireSuperAdmin>
           }
         />
 
@@ -1055,11 +1009,22 @@ function AppRoutes() {
         <Route
           path="/marketplace/resorts/:slug"
           element={
-            <RequireNormalUserSiteAccess>
+            <RequireSiteAccess>
               <AppLayout>
                 <ResortPublicDetailPage />
               </AppLayout>
-            </RequireNormalUserSiteAccess>
+            </RequireSiteAccess>
+          }
+        />
+
+        <Route
+          path="/marketplace/retreats/:eventId"
+          element={
+            <RequireSiteAccess>
+              <AppLayout>
+                <MarketplaceRetreatPage />
+              </AppLayout>
+            </RequireSiteAccess>
           }
         />
 
@@ -1129,22 +1094,22 @@ function AppRoutes() {
         <Route
           path="/marketplace/appointments/:appointmentId/join"
           element={
-            <RequireSiteAccess>
+            <RequireAuth>
               <AppLayout>
                 <VideoCallLobbyPage />
               </AppLayout>
-            </RequireSiteAccess>
+            </RequireAuth>
           }
         />
 
         <Route
           path="/marketplace/appointments/:appointmentId/call"
           element={
-            <RequireSiteAccess>
+            <RequireAuth>
               <AppLayout>
                 <VideoCallRoomPage />
               </AppLayout>
-            </RequireSiteAccess>
+            </RequireAuth>
           }
         />
 
@@ -1213,11 +1178,14 @@ function AppRoutes() {
 function App() {
   return (
     <BrowserRouter>
-      <SiteAccessProvider>
-        <WellbeingAccessProvider>
-          <AppRoutes />
-        </WellbeingAccessProvider>
-      </SiteAccessProvider>
+      <AuthProvider>
+        <PresenceBeat />
+        <SiteAccessProvider>
+          <WellbeingAccessProvider>
+            <AppRoutes />
+          </WellbeingAccessProvider>
+        </SiteAccessProvider>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

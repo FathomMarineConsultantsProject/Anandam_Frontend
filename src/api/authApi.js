@@ -4,6 +4,8 @@ import { saveAuthSession, clearAuthSession, getStoredRefreshToken } from "../uti
 const AUTH_USER_KEY = "anandam_auth_user";
 const PRACTITIONER_ONBOARDING_KEY = "anandam_practitioner_onboarding";
 
+export const needsCode = (data) => data?.status === "otp_required";
+
 function persistAuthPayload(data) {
   // Nothing from a previous account may survive a new sign-in.
   if (data?.accessToken) {
@@ -58,25 +60,33 @@ export function updateStoredPractitionerOnboarding(nextValue) {
   localStorage.setItem(PRACTITIONER_ONBOARDING_KEY, JSON.stringify(nextValue));
 }
 
-export async function registerUser(payload) {
-  const data = await apiRequest("/auth/register", {
+const publicPost = (path, payload) =>
+  apiRequest(path, {
     method: "POST",
     skipAuth: true,
     skipAuthRefresh: true,
     body: JSON.stringify(payload),
   });
-  return persistAuthPayload(data);
+
+export async function registerUser(payload) {
+  const data = await publicPost("/auth/register", payload);
+  return needsCode(data) ? data : persistAuthPayload(data);
+}
+
+export async function verifyRegistrationCode({ challengeId, code }) {
+  return persistAuthPayload(await publicPost("/auth/register/verify", { challengeId, code }));
 }
 
 export async function loginUser(payload) {
-  const data = await apiRequest("/auth/login", {
-    method: "POST",
-    skipAuth: true,
-    skipAuthRefresh: true,
-    body: JSON.stringify(payload),
-  });
-  return persistAuthPayload(data);
+  const data = await publicPost("/auth/login", payload);
+  return needsCode(data) ? data : persistAuthPayload(data);
 }
+
+export async function verifyLoginCode({ challengeId, code }) {
+  return persistAuthPayload(await publicPost("/auth/login/verify", { challengeId, code }));
+}
+
+export const resendCode = (challengeId) => publicPost("/auth/otp/resend", { challengeId });
 
 export async function logoutUser() {
   const refreshToken = getStoredRefreshToken();

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import RescheduleModal from "./RescheduleModal";
 import MarketplaceIcon from "./MarketplaceIcon";
 import { rescheduleConfirmedAppointment } from "../../api/marketplaceApi";
+import { getPractitionerImage } from "../../utils/avatar";
 
 function formatDateTime(value) {
   if (!value) return "—";
@@ -11,7 +12,7 @@ function formatDateTime(value) {
     day: "numeric",
     month: "long",
     year: "numeric",
-    hour: "2-digit",
+    hour: "2-digit", hour12: true,
     minute: "2-digit",
   }).format(new Date(value));
 }
@@ -24,7 +25,7 @@ function localDate(value) {
 
 function localTime(value) {
   return value
-    ? new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(value))
+    ? new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: true, minute: "2-digit" }).format(new Date(value))
     : "—";
 }
 
@@ -38,7 +39,7 @@ function zonedDateTimeToUtc(dateString, timeString, timeZone) {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-    hour: "2-digit",
+    hour: "2-digit", hour12: true,
     minute: "2-digit",
     second: "2-digit",
     hourCycle: "h23",
@@ -87,7 +88,7 @@ export default function SessionCard({ appointment, onChanged }) {
       <section className="mk-session-card">
         <div className="mk-session-person">
           <div className="mk-session-avatar">
-            {practitioner?.profileImageUrl ? <img src={practitioner.profileImageUrl} alt={name} /> : name[0]}
+            {getPractitionerImage(practitioner) ? <img src={getPractitionerImage(practitioner)} alt={name} /> : name[0]}
           </div>
           <div><h3>{name}</h3><p>{practitioner?.professionalTitle || "Practitioner"}</p></div>
         </div>

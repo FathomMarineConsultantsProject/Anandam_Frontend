@@ -381,6 +381,7 @@ export default function VideoCallRoomPage() {
       )}
 
       <VideoRoom
+        appointmentId={appointmentId}
         appointment={
           appointment
         }

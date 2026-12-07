@@ -1,4 +1,3 @@
-import { registerUser } from './authApi';
 import { createResortOwnerApi } from './resortOwnerApi';
 import { peekResortSignup, clearResortSignup } from './resortSignupDraft';
 
@@ -115,16 +114,13 @@ export function createResortDeferredApi({ baseUrl = import.meta.env.VITE_API_BAS
     publish: async () => {
       const signup=peekResortSignup();
       if (!signup && !createdToken) throw new Error('Signup details expired. Return to signup and enter your details again.');
+      if (!createdToken && signup?.accessToken) createdToken=signup.accessToken;
       const {missingFields}=await thisReview();
       if(missingFields.length) throw new Error(`Complete the required fields: ${missingFields.join(', ')}`);
       // Registration only happens after the user finishes the onboarding form.
       // If a later step fails, keep the issued token and remote property ID for retry.
-      if (!createdToken) {
-        await verifyResortApi();
-        const registered=await registerUser({...signup,accountType:'RESORT_OWNER'});
-        createdToken=registered?.accessToken || registered?.data?.accessToken || '';
-        if(!createdToken) throw new Error('Account created, but signup returned no access token. Sign in to finish publishing.');
-      }
+      if (!createdToken) throw new Error('Your signup session expired. Sign in to finish publishing.');
+      await verifyResortApi();
       const remote=createResortOwnerApi({token:createdToken,baseUrl:apiOrigin});
       if(!serverId) serverId=(await remote.create(draft.name)).property.id;
       for (const [section, keys] of Object.entries(FIELDS)) {

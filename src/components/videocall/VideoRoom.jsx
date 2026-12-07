@@ -1,5 +1,11 @@
 import {
+  useCallback,
+  useState,
+} from "react";
+
+import {
   RoomAudioRenderer,
+  VideoTrack,
   useParticipants,
   useTracks,
 } from "@livekit/components-react";
@@ -10,6 +16,8 @@ import {
 
 import ParticipantTile from "./ParticipantTile";
 import CallControls from "./CallControls";
+import CallChat from "./CallChat";
+import { useCallChat } from "./useCallChat";
 
 
 function formatSessionDate(
@@ -41,6 +49,7 @@ function formatSessionDate(
 
 
 export default function VideoRoom({
+  appointmentId,
   appointment,
   ending,
   onEndSession,
@@ -59,6 +68,39 @@ export default function VideoRoom({
           false,
       }
     );
+
+
+  const screenTracks =
+    useTracks(
+      [
+        Track.Source.ScreenShare,
+      ],
+      {
+        onlySubscribed:
+          false,
+      }
+    ).filter(
+      (trackRef) =>
+        trackRef.publication?.track &&
+        !trackRef.publication.isMuted
+    );
+
+
+  const screenTrack =
+    screenTracks.find(
+      (trackRef) =>
+        !trackRef.participant.isLocal
+    ) || screenTracks[0];
+
+
+  const [chatOpen, setChatOpen] =
+    useState(false);
+
+  const chat =
+    useCallChat(appointmentId, chatOpen);
+
+  const closeChat =
+    useCallback(() => setChatOpen(false), []);
 
 
   const localParticipant =
@@ -129,13 +171,13 @@ export default function VideoRoom({
     appointment
       ?.enquiry
       ?.supportTopic
-      ? `${appointment.enquiry.supportTopic} session`
+      ? `${appointment.enquiry.supportTopic.replace(/\s*session\s*$/i, "")} session`
       : "Wellbeing session";
 
 
   return (
     <main
-      className="vc-room-page"
+      className={`vc-room-page${chatOpen ? " has-chat" : ""}`}
     >
 
       <RoomAudioRenderer />
@@ -168,7 +210,18 @@ export default function VideoRoom({
           className="vc-stage"
         >
 
-          {remoteParticipant ? (
+          {screenTrack ? (
+
+            <div className="vc-participant-tile vc-main-tile vc-screen-tile">
+              <VideoTrack trackRef={screenTrack} />
+              <span className="vc-participant-name" role="status">
+                {screenTrack.participant.isLocal
+                  ? "You are sharing your screen"
+                  : `${screenTrack.participant.name || remoteName} is sharing their screen`}
+              </span>
+            </div>
+
+          ) : remoteParticipant ? (
 
             <ParticipantTile
               participant={
@@ -215,12 +268,21 @@ export default function VideoRoom({
           )}
 
 
-          {remoteParticipant &&
-            localParticipant && (
+          {localParticipant &&
+            (remoteParticipant || screenTrack) && (
 
               <div
-                className="vc-pip-stack"
+                className={`vc-pip-stack${screenTrack ? " is-sharing" : ""}`}
               >
+
+                {screenTrack && remoteParticipant && (
+                  <ParticipantTile
+                    participant={remoteParticipant}
+                    trackRef={remoteTrack}
+                    className="vc-pip-tile"
+                    fallbackName={remoteName}
+                  />
+                )}
 
                 <ParticipantTile
                   participant={
@@ -264,6 +326,19 @@ export default function VideoRoom({
           onEndSession={
             onEndSession
           }
+
+          chatOpen={chatOpen}
+          unread={chat.unread}
+          onToggleChat={() => setChatOpen((current) => !current)}
+        />
+
+        <CallChat
+          appointmentId={appointmentId}
+          open={chatOpen}
+          onClose={closeChat}
+          signal={chat.signal}
+          onSent={chat.nudge}
+          otherName={remoteParticipant?.name || "the other participant"}
         />
 
       </div>

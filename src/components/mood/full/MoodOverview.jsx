@@ -125,6 +125,8 @@ function MoodHistoryCard({
   entry,
   onView,
 }) {
+  const isQuick = entry.checkinType === "QUICK";
+
   const feelings =
     getEntryFeelings(entry);
 
@@ -148,17 +150,23 @@ function MoodHistoryCard({
               entry.loggedAt
             )}
           </span>
+
+          <em className="full-mood-history-card__kind">
+            {isQuick ? "Quick check-in" : "Full check-in"}
+          </em>
         </div>
 
-        <button
-          type="button"
-          className="full-mood-view-details"
-          onClick={() =>
-            onView(entry)
-          }
-        >
-          View details
-        </button>
+        {!isQuick && (
+          <button
+            type="button"
+            className="full-mood-view-details"
+            onClick={() =>
+              onView(entry)
+            }
+          >
+            View details
+          </button>
+        )}
       </div>
 
       <div className="full-mood-history-card__body">
@@ -175,6 +183,8 @@ function MoodHistoryCard({
           }
         />
 
+        {!isQuick && (
+          <>
         <Metric
           label="Energy"
           value={getEnergyLabel(
@@ -226,6 +236,8 @@ function MoodHistoryCard({
             />
           }
         />
+          </>
+        )}
 
         <div className="full-mood-history-card__feeling">
           {primaryFeeling && (

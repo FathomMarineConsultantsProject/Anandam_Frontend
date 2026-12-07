@@ -268,7 +268,8 @@ body {
 }
 
 .anandam-floating-nav__login {
-  width: 143px;
+  min-width: 143px;
+  white-space: nowrap;
   height: 49px;
   margin-left: 10px !important;
   padding: 12px 22px !important;

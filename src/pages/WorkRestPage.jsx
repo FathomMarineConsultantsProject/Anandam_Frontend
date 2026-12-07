@@ -144,12 +144,8 @@ function getLocalDateKey(date = new Date()) {
 }
 
 function getProfileAvatar(profile) {
-  if (!profile || profile.avatarMode === "INITIALS") return null;
-
-  const match = String(profile.avatarId ?? "").match(/\d+/);
-  if (!match) return null;
-
-  return PROFILE_AVATARS[Number(match[0])] || null;
+  const match = profile?.avatarMode === "AVATAR" && String(profile.avatarId ?? "").match(/\d+/);
+  return (match && PROFILE_AVATARS[Number(match[0])]) || profile?.profileImage || null;
 }
 
 function normalizeBlocks(blocks) {

@@ -19,6 +19,10 @@ import { updateStoredPractitionerOnboarding } from "../api/authApi";
 import { getPractitionerImage } from "../utils/avatar";
 import { parseAvatarNumber } from "../utils/avatarId";
 import "../styles/practitioner-onboarding.css";
+import { refreshStoredProfile } from "../utils/profilePhoto";
+import "../styles/profile-photo.css";
+
+const initialsOf = (name) => String(name || "").trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("") || "P";
 
 const LANGUAGES = [
   "English", "Hindi", "Marathi", "Bengali", "Arabic", "French", "German", "Gujarati",
@@ -251,6 +255,7 @@ export default function PractitionerOnboardingPage() {
       const data = await uploadPractitionerFile({ file, kind: "PROFILE_IMAGE" });
       hydrate(data.practitioner);
       setShowAvatarChoices(false);
+      await refreshStoredProfile().catch(() => {});
     } catch (err) {
       setError(getUserFriendlyError(err, err.message || "Unable to upload profile image."));
     } finally {
@@ -266,6 +271,7 @@ export default function PractitionerOnboardingPage() {
       const data = await selectPractitionerAvatar({ avatarMode, avatarId });
       hydrate(data.practitioner);
       setShowAvatarChoices(false);
+      await refreshStoredProfile().catch(() => {});
     } catch (err) {
       setError(getUserFriendlyError(err, "Unable to update avatar."));
     } finally {
@@ -422,24 +428,32 @@ export default function PractitionerOnboardingPage() {
         {step === 1 ? (
           <div className="po-step-content">
             <div className={`po-photo-row ${showAvatarChoices ? "is-avatar-open" : ""}`}>
-              <button type="button" className="po-profile-photo" onClick={() => setShowAvatarChoices((value) => !value)}>
+              <button type="button" className="po-profile-photo" disabled={uploadingProfile} onClick={() => profileInputRef.current?.click()} aria-label="Upload profile photo">
                 {getPractitionerImage(practitioner) ? (
                   <img src={getPractitionerImage(practitioner)} alt="Profile" />
-                ) : practitioner?.user?.avatarMode === "INITIALS" ? (
-                  <span className="po-photo-initials">{basic.fullName?.trim()?.[0]?.toUpperCase() || "P"}</span>
                 ) : (
-                  <span className="po-photo-placeholder">▧</span>
+                  <span className="po-photo-initials">{initialsOf(basic.fullName)}</span>
                 )}
               </button>
               <div>
-                <h2>Upload profile photo</h2>
-                <p>Choose a clear photo of yourself. JPG, PNG or WEBP. Image size must be {profileImageMaxLabel} or smaller.</p>
-                <button type="button" className="po-text-action" onClick={() => setShowAvatarChoices((value) => !value)}>Photo, initials or avatar</button>
+                <h2>Your photo</h2>
+                <p>Use a clear photo of yourself so people recognise who they are contacting. JPG, PNG or WEBP, {profileImageMaxLabel} or smaller.</p>
+                <div className="po-photo-actions">
+                  <button type="button" className="photo-upload__button" disabled={uploadingProfile} onClick={() => profileInputRef.current?.click()}>
+                    {uploadingProfile ? "Uploading…" : practitioner?.profileImageUrl ? "Change photo" : "Upload photo"}
+                  </button>
+                  {practitioner?.profileImageUrl && practitioner?.user?.avatarMode === "AVATAR" && (
+                    <button type="button" className="po-text-action" disabled={saving} onClick={() => chooseAvatar("PHOTO")}>Use my uploaded photo</button>
+                  )}
+                  {practitioner?.profileImageUrl && (
+                    <button type="button" className="po-text-action" disabled={saving} onClick={() => { if (window.confirm("Remove your uploaded photo and show your initials?")) chooseAvatar("INITIALS"); }}>Remove photo</button>
+                  )}
+                  <button type="button" className="po-text-action" aria-expanded={showAvatarChoices} onClick={() => setShowAvatarChoices((value) => !value)}>Use an illustrated icon instead</button>
+                </div>
               </div>
               {showAvatarChoices ? (
                 <div className="po-avatar-popover">
-                  {/* <button type="button" onClick={() => profileInputRef.current?.click()}>Upload photo</button> */}
-                  <button type="button" onClick={() => chooseAvatar("INITIALS")}>Use initials</button>
+                  {!practitioner?.profileImageUrl && <button type="button" onClick={() => chooseAvatar("INITIALS")}>Use initials</button>}
                   <div className="po-avatar-options">
                     {AVATARS.map((avatar) => (
                       <button
@@ -561,7 +575,7 @@ export default function PractitionerOnboardingPage() {
                   {getPractitionerImage(practitioner) ? (
                     <img src={getPractitionerImage(practitioner)} alt="Profile" />
                   ) : (
-                    <span>{basic.fullName?.slice(0,1)?.toUpperCase() || "P"}</span>
+                    <span>{initialsOf(basic.fullName)}</span>
                   )}
                 </div>
               </div>

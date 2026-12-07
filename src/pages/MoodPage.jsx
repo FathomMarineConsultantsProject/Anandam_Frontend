@@ -4,8 +4,9 @@ import { useNavigate } from "react-router-dom";
 import AppLayout from "../components/layout/AppLayout";
 
 import { getMoodPageData, submitMoodCheck } from "../api/moodApi";
+import { getStoredAuthUser } from "../api/authApi";
+import { rememberNextPrompt } from "../utils/moodPrompt";
 import {
-  completeMoodGate,
   getStoredUser,
 } from "../utils/storage";
 
@@ -760,7 +761,7 @@ function MoodPage() {
 
       setIsComplete(true);
 
-      completeMoodGate();
+      rememberNextPrompt(getStoredAuthUser()?.id);
 
       const isBestMood =
         selectedMood === 5;

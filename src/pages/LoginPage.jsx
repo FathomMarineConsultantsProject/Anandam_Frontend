@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
-import { loginUser } from "../api/authApi";
-import { resetMoodGate, saveAuthSession } from "../utils/storage";
+import { loginUser, needsCode, resendCode, verifyLoginCode } from "../api/authApi";
+import OtpStep from "../components/auth/OtpStep";
+import { emailProblem } from "../utils/validation";
+import { saveAuthSession } from "../utils/storage";
+import { HOME_PATH, safeNextPath, withNext } from "../utils/authRedirect";
 
 import leafFrame11 from "../assets/loginpage/Property 1=Frame 11.png";
 import leafFrame12 from "../assets/loginpage/Property 1=Frame 12.png";
@@ -144,11 +147,14 @@ function AnimatedLeaf() {
 
 function LoginPage() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = safeNextPath(params.get("next"));
   const [form, setForm] = useState({ email: "", password: "" });
   const [fieldErrors, setFieldErrors] = useState({});
   const [apiError, setApiError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [challenge, setChallenge] = useState(null);
 
   useEffect(() => {
   try {
@@ -189,8 +195,8 @@ function LoginPage() {
 
     if (!normalizedEmail) {
       errors.email = "Email is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      errors.email = "Enter a valid email address.";
+    } else if (emailProblem(normalizedEmail)) {
+      errors.email = emailProblem(normalizedEmail);
     }
 
     if (!form.password) {
@@ -200,6 +206,24 @@ function LoginPage() {
     }
 
     return errors;
+  }
+
+  function finishSignIn(loginData) {
+    saveAuthSession({
+      token: loginData.accessToken ?? loginData.token,
+      refreshToken: loginData.refreshToken,
+      user: loginData.user,
+    });
+
+    if (next) {
+      navigate(next, { replace: true });
+      return;
+    }
+
+    navigate("/welcome", {
+      replace: true,
+      state: { next: HOME_PATH },
+    });
   }
 
   async function handleSubmit(event) {
@@ -221,21 +245,12 @@ function LoginPage() {
         password: form.password,
       });
 
-      saveAuthSession({
-        // Both response shapes are supported; the backend returns accessToken.
-        token: loginData.accessToken ?? loginData.token,
-        refreshToken: loginData.refreshToken,
-        user: loginData.user,
-      });
+      if (needsCode(loginData)) {
+        setChallenge(loginData);
+        return;
+      }
 
-      resetMoodGate();
-
-      // Every account type follows exactly the same login journey.
-      // The welcome screen routes to the mandatory quick mood check-in.
-      navigate("/welcome", {
-        replace: true,
-        state: { next: "/mood-quick" },
-      });
+      finishSignIn(loginData);
     } catch (error) {
       setApiError(
         getUserFriendlyError(
@@ -279,6 +294,20 @@ function LoginPage() {
           <AnimatedLeaf />
         </section>
 
+        {challenge ? (
+          <section className="anandam-login-panel" aria-label="Verify sign-in">
+            <OtpStep
+              heading="Check your email"
+              intro="To keep your account safe, confirm it's you."
+              challenge={challenge}
+              submitLabel="Verify and sign in"
+              onVerify={async (code) => finishSignIn(await verifyLoginCode({ challengeId: challenge.challengeId, code }))}
+              onResend={() => resendCode(challenge.challengeId)}
+              onBack={() => { setChallenge(null); setForm((previous) => ({ ...previous, password: "" })); }}
+              backLabel="Back to sign in"
+            />
+          </section>
+        ) : (
         <section className="anandam-login-panel" aria-labelledby="login-title">
           <header className="anandam-login-intro">
             <h1 id="login-title">Welcome Back</h1>
@@ -401,11 +430,12 @@ function LoginPage() {
 
               <p className="anandam-login-signup-offer">
                 <span>Dont have an account?</span>
-                <Link to="/signup">Sign up now</Link>
+                <Link to={withNext("/signup", next)}>Sign up now</Link>
               </p>
             </div>
           </form>
         </section>
+        )}
       </main>
     </div>
   );

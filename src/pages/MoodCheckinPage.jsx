@@ -20,7 +20,7 @@ import {
 import MoodCheckinWizard from "../components/mood/full/MoodCheckinWizard";
 
 import {
-  getFullMoodHistory,
+  getAllMoodHistory,
   getMoodCheckinById,
 } from "../api/moodCheckinApi";
 
@@ -77,7 +77,7 @@ function MoodCheckinPage() {
           }
 
           const data =
-            await getFullMoodHistory(
+            await getAllMoodHistory(
               50
             );
 
@@ -113,6 +113,12 @@ function MoodCheckinPage() {
 
   useEffect(() => {
     loadHistory();
+  }, [loadHistory]);
+
+  useEffect(() => {
+    const refresh = () => loadHistory(false);
+    window.addEventListener("anandam:mood-saved", refresh);
+    return () => window.removeEventListener("anandam:mood-saved", refresh);
   }, [loadHistory]);
 
   useEffect(() => {

@@ -1,0 +1,137 @@
+.otp-step {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.otp-step__title {
+  margin: 0;
+  font-size: 1.9rem;
+  color: #20283a;
+}
+
+.otp-step__intro {
+  margin: 0 0 8px;
+  color: #4d5470;
+  line-height: 1.5;
+}
+
+.otp-step__label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #20283a;
+}
+
+.otp-step__input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid #c9c2b8;
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  font-size: 1.6rem;
+  letter-spacing: 0.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.otp-step__input:focus-visible {
+  outline: 3px solid rgba(113, 46, 30, 0.35);
+  outline-offset: 2px;
+  border-color: #712e1e;
+}
+
+.otp-step__input.has-error {
+  border-color: #b3261e;
+}
+
+.otp-step__error {
+  margin: 0;
+  color: #b3261e;
+  font-size: 0.9rem;
+}
+
+.otp-step__notice {
+  margin: 0;
+  color: #2f6f5e;
+  font-size: 0.9rem;
+}
+
+.otp-step__submit {
+  padding: 14px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #712e1e;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.otp-step__submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.otp-step__submit:focus-visible,
+.otp-step__link:focus-visible {
+  outline: 3px solid rgba(113, 46, 30, 0.45);
+  outline-offset: 2px;
+}
+
+.otp-step__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.otp-step__link {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: #712e1e;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.otp-step__link:disabled {
+  color: #7d7a76;
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+.password-rules {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+  color: #4d5470;
+}
+
+.password-rules li::before {
+  content: "○ ";
+}
+
+.password-rules li.is-met {
+  color: #2f6f5e;
+}
+
+.password-rules li.is-met::before {
+  content: "✓ ";
+}
+
+.password-rules .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

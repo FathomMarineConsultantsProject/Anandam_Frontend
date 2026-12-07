@@ -6,6 +6,7 @@ import {
 
 import MarketplaceDatePicker from "./MarketplaceDatePicker";
 import TimeDropdown from "./TimeDropdown";
+import { getTerms } from "../../api/platformApi";
 
 const TIMEZONES = [
   "Asia/Kolkata",
@@ -149,6 +150,31 @@ export default function SendEnquiryModal({
         "",
     });
 
+  const [
+    intro,
+    setIntro,
+  ] =
+    useState(null);
+
+  const practitionerId =
+    practitioner?.id;
+
+  useEffect(() => {
+    let active = true;
+    getTerms(practitionerId)
+      .then((data) => active && setIntro(data.freeIntro))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [practitionerId]);
+
+  const freeIntro =
+    Boolean(
+      intro?.eligible &&
+      form.freeIntro
+    );
+
   useEffect(() => {
     setForm(
       (current) => ({
@@ -189,9 +215,10 @@ export default function SendEnquiryModal({
   ) {
     event.preventDefault();
 
-    onSubmit(
-      form
-    );
+    onSubmit({
+      ...form,
+      freeIntro,
+    });
   }
 
   const valid =
@@ -199,7 +226,7 @@ export default function SendEnquiryModal({
       form.supportTopic &&
       form.date &&
       form.from &&
-      form.to &&
+      (freeIntro || form.to) &&
       form.timeZone &&
       form.preferredLanguage
     );
@@ -308,6 +335,20 @@ export default function SendEnquiryModal({
           </div>
         </label>
 
+        {intro?.eligible && (
+          <label className="bk-check">
+            <input
+              type="checkbox"
+              checked={Boolean(form.freeIntro)}
+              onChange={(event) => update("freeIntro", event.target.checked)}
+            />
+            <span>
+              Book a free {intro.minutes}-minute intro session
+              {intro.scope === "PRACTITIONER" ? " (once with each practitioner)" : " (first one only)"}
+            </span>
+          </label>
+        )}
+
         <div className="mk-section-label">
           When Are You Available?
         </div>
@@ -375,6 +416,7 @@ export default function SendEnquiryModal({
           </label>
 
           {/* TO = TIME DROPDOWN */}
+          {!freeIntro && (
           <label className="mk-field">
             <span>
               To
@@ -399,6 +441,7 @@ export default function SendEnquiryModal({
               required
             />
           </label>
+          )}
 
         </div>
 

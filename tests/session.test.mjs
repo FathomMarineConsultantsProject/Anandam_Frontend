@@ -24,7 +24,6 @@ test("sign-out removes account state and keeps device preferences", () => {
   ];
   accountKeys.forEach((key) => localStorage.setItem(key, "x"));
   localStorage.setItem("some-device-preference", "keep");
-  sessionStorage.setItem("anandam_post_login_mood_done", "true");
   sessionStorage.setItem("anandam:wellbeing-entry-access", "true");
 
   clearAuthSession();

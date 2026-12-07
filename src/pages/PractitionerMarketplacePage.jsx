@@ -118,7 +118,7 @@ export default function PractitionerMarketplacePage({ initialProfile = null }) {
       <div className="pr-marketplace-nav-row">
         <div className="pr-marketplace-tabs">
           <button type="button" className="active">Practitioners</button>
-          <button type="button" disabled>Resorts &amp; Retreats</button>
+          <button type="button" onClick={() => navigate("/marketplace?tab=stays")}>Aalaya</button>
         </div>
         <button type="button" className="pr-primary-button pr-view-enquiries" onClick={() => navigate("/marketplace/practitioner/sessions?tab=new")}>
           View Enquiries {actionableCount ? `(${actionableCount})` : ""}
