@@ -1,0 +1,44 @@
+/* Scoped to the Super Admin shell and migrated administration panels. */
+.sa-page > .sa-tabs {gap: 12px; flex-wrap: wrap; overflow: visible; row-gap: 4px;}
+.sa-page > .sa-tabs > button {flex: 0 0 auto; padding: 10px 7px; border: 0; border-radius: 0; background: transparent; color: #5d616b; font-size: 13px;}
+.sa-page > .sa-tabs > button[aria-current="page"] {color: var(--sa-brand); border-bottom: 1px solid var(--sa-brand); font-weight: 600;}
+.sa-unified {min-width: 0; font-size: 13px;}
+.sa-unified .bk-card {background: #fff; border: 1px solid var(--sa-line); border-radius: 8px; padding: 18px; margin: 0; box-shadow: none; min-width: 0;}
+.sa-unified .sa-unified-title {margin-bottom: 14px;}
+.sa-unified h2 {font-size: 15px; font-weight: 600; margin: 0 0 12px;}
+.sa-unified .sa-unified-title h2 {margin: 0;}
+.sa-unified .bk-toolbar {display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin: 0 0 14px;}
+.sa-unified .bk-search {display:flex; align-items:center; gap:8px; border:1px solid var(--sa-line); border-radius:6px; padding:0 10px; flex:1 1 260px; max-width:420px; background:white;}
+.sa-unified .bk-search input {border:0!important; width:100%; background:transparent; padding:9px 0;}
+.sa-unified .bk-toolbar select {margin-left:auto;}
+.sa-unified .bk-button {display:inline-flex; align-items:center; justify-content:center; gap:6px; font:inherit; font-weight:500; min-height:32px; border:1px solid var(--sa-brand); border-radius:6px; padding:7px 12px; background:var(--sa-brand); color:#fff; text-decoration:none; cursor:pointer;}
+.sa-unified .bk-button.bk-secondary {background:white; border-color:var(--sa-line); color:var(--sa-ink);}
+.sa-unified .bk-button.bk-danger {background:#b82727; border-color:#b82727; color:white;}
+.sa-unified .bk-button:disabled {opacity:.5; cursor:not-allowed;}
+.sa-unified .bk-table {overflow:auto; max-width:100%; border:0; border-radius:6px;}
+.sa-unified .bk-table table {width:100%; border-collapse:separate; border-spacing:0; font-size:13px;}
+.sa-unified .bk-table th {background:#f5f2e9; padding:11px 10px; color:#555; font-weight:500; text-align:left;}
+.sa-unified .bk-table td {background:white; border-bottom:1px solid #eee; padding:12px 10px; vertical-align:middle;}
+.sa-unified .bk-muted {color:#757575; font-size:12px;}
+.sa-unified .bk-pager {display:flex; justify-content:flex-end; align-items:center; gap:10px; margin-top:14px; font-size:12px;}
+.sa-unified .bk-form {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:18px 0;}
+.sa-unified .bk-form label {display:flex; flex-direction:column; gap:7px; font-size:13px; color:#242424; min-width:0;}
+.sa-unified .bk-form input:not([type=checkbox]), .sa-unified .bk-form select {width:100%; min-height:36px;}
+.sa-unified .bk-form .bk-wide {grid-column:1/-1;}
+.sa-unified .bk-form .bk-check {flex-direction:row; align-items:center; align-self:end; min-height:36px;}
+.sa-unified form.bk-card > .bk-muted {margin:14px 0; line-height:1.6;}
+.sa-unified .bk-facts {display:grid; grid-template-columns:1fr; gap:10px; margin:12px 0;}
+.sa-unified .bk-facts > div {display:grid; grid-template-columns:minmax(110px,35%) minmax(0,1fr); gap:12px;}
+.sa-unified .bk-facts dt {color:#757575;}
+.sa-unified .bk-facts dd {margin:0; overflow-wrap:anywhere; min-width:0;}
+.sa-unified .bk-facts > .bk-wide {grid-column:1/-1; display:block;}
+.sa-unified .bk-facts > .bk-wide > dt {margin-bottom:8px;}
+.sa-unified .bk-section, .sa-unified .bk-callout {border-top:1px solid #eee; padding:16px 0; margin-top:12px;}
+.sa-unified .bk-actions,.sa-unified .ad-row-actions {display:flex; flex-wrap:wrap; gap:8px;}
+.sa-unified .bk-json {max-width:420px; max-height:300px; white-space:pre-wrap; overflow:auto; overflow-wrap:anywhere; background:#f8f7f3; padding:10px; font-size:11px;}
+.sa-unified .sa-unified-drawer {width:min(560px,100%); padding:22px;}
+.sa-unified .sa-unified-record {margin:0; padding:0; border:0; box-shadow:none;}
+.sa-unified .sa-unified-drawer .bk-form {grid-template-columns:1fr;}
+.sa-unified .bk-error {color:#a12626; margin:10px 0;}
+@media(max-width:900px){.sa-unified .bk-form{grid-template-columns:repeat(2,minmax(0,1fr));}.sa-page > .sa-tabs{gap:5px;}}
+@media(max-width:600px){.sa-unified .bk-form{grid-template-columns:1fr;}.sa-unified .bk-toolbar select{margin-left:0;}.sa-unified .bk-card{padding:12px;}}

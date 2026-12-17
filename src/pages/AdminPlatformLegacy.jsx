@@ -7,13 +7,12 @@ import {
   getPlatformSettings,
   savePlatformSettings,
 } from "../api/platformApi";
-import { Plus, Search, SearchX, UserCheck } from "lucide-react";
-import Overview from "../components/admin/Overview";
+import { Plus, Search, SearchX, UserCheck, X } from "lucide-react";
 import TokenGrant from "../components/admin/TokenGrant";
 import UserProfile from "../components/admin/UserProfile";
 import { LoadState } from "../components/admin/LoadState";
 import { useLoad } from "../components/admin/useLoad";
-import { Avatar, BackLink, Empty, Notice, PageHead, Status, When } from "../components/booking/ui";
+import { Avatar, Empty, Notice, Status, When } from "../components/booking/ui";
 import { bookingStatus, formatBoth, formatDateTime, formatMoney, formatTokens, statusLabel } from "../utils/bookingFormat";
 import "../styles/bookings.css";
 import "../styles/admin.css";
@@ -60,32 +59,22 @@ const VIEWS = {
   },
 };
 
-const TABS = [["overview", "Overview"], ...Object.entries(VIEWS).map(([key, view]) => [key, view.label, view.short]), ["settings", "Fees and rules"]];
-
-export default function AdminPlatformPage() {
+export default function AdminPlatformLegacy() {
   const [params, setParams] = useSearchParams();
-  const [range, setRange] = useState("30d");
-  const view = TABS.some(([key]) => key === params.get("view")) ? params.get("view") : "overview";
+  const view = params.get("view");
   const recordId = params.get("id");
-
-  return (
-    <div className="bk-page ad-page">
-      <PageHead
-        title="Admin Platform"
-        tools={<nav className="bk-actions" aria-label="Related admin tools"><Link className="bk-button bk-secondary" to="/admin/practitioners"><UserCheck size={16} aria-hidden="true" />Practitioner approvals</Link></nav>}
-      >
-        <p>Users, bookings, money and platform rules.</p>
-      </PageHead>
-      <nav className="bk-nav" aria-label="Admin sections">
-        {TABS.map(([key, label, short]) => <button type="button" key={key} aria-label={label} title={short ? label : undefined} aria-current={view === key ? "page" : undefined} onClick={() => setParams({ view: key })}>{short || label}</button>)}
-      </nav>
-      {view === "overview" && <Overview range={range} setRange={setRange} open={(target, filter) => setParams(filter ? { view: target, filter } : { view: target })} />}
-      {view === "settings" && <Settings />}
-      {VIEWS[view] && (recordId && view !== "audit"
-        ? <Detail key={`${view}-${recordId}`} view={view === "earnings" ? "practitioners" : view} recordId={recordId} back={() => { const next = new URLSearchParams(params); next.delete("id"); setParams(next); }} />
-        : <List key={view} view={view} params={params} setParams={setParams} />)}
-    </div>
-  );
+  const close = () => { const next = new URLSearchParams(params); next.delete("id"); setParams(next); };
+  if (view === "settings") return <div className="sa-unified"><Settings /></div>;
+  if (!VIEWS[view]) return null;
+  return <div className="sa-unified">
+    <List key={`${view}-${recordId || "list"}`} view={view} params={params} setParams={setParams} />
+    {recordId && view !== "audit" && <div className="sa-overlay sa-drawer-overlay" onClick={close}>
+      <aside className="sa-drawer sa-unified-drawer" role="dialog" aria-modal="true" aria-label="Record details" onClick={e => e.stopPropagation()} onKeyDown={e => { if (e.key === "Escape") close(); }}>
+        <div className="sa-dialog-head"><h2>{VIEWS[view].label}</h2><button autoFocus type="button" aria-label="Close details" onClick={close}><X size={20}/></button></div>
+        <Detail key={`${view}-${recordId}`} view={view === "earnings" ? "practitioners" : view} recordId={recordId} />
+      </aside>
+    </div>}
+  </div>;
 }
 
 function List({ view, params, setParams }) {
@@ -104,7 +93,7 @@ function List({ view, params, setParams }) {
   };
   return (
     <section className="bk-card">
-      <h2>{config.label}</h2>
+      <div className="sa-toolbar sa-unified-title"><h2>{config.label}</h2>{view === "practitioners" && <Link className="bk-button bk-secondary" to="/admin/practitioners"><UserCheck size={16}/> Practitioner approvals</Link>}</div>
       <form className="bk-toolbar" role="search" onSubmit={(event) => { event.preventDefault(); update({ q: text.trim() }); }}>
         <div className="bk-search"><Search size={16} aria-hidden="true" /><input className="bk-input" type="search" aria-label="Search" value={text} placeholder={config.search} onChange={(event) => setText(event.target.value)} /></div>
         {config.filters && <select className="bk-input" aria-label="Filter" value={filter} onChange={(event) => update({ filter: event.target.value })}>{config.filters.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>}
@@ -202,7 +191,7 @@ function actionsFor(view, record) {
   return [];
 }
 
-function Detail({ view, recordId, back }) {
+function Detail({ view, recordId }) {
   const state = useLoad(() => getAdminRecord(view, recordId), `${view}|${recordId}`);
   const [reason, setReason] = useState("");
   const [reference, setReference] = useState("");
@@ -235,8 +224,7 @@ function Detail({ view, recordId, back }) {
   }
 
   return (
-    <section className="bk-card bk-records">
-      <BackLink onClick={back}>Back to list</BackLink>
+    <section className="bk-records sa-unified-record">
       <h2 className={view === "users" ? "bk-visually-hidden" : undefined}>Record details</h2>
       {!data && <LoadState {...state} />}
       {granting && data && <TokenGrant user={data.record} onClose={() => setGranting(false)} onDone={(message) => { setGranting(false); setNotice(message); state.reload(); }} />}
@@ -340,7 +328,7 @@ function SettingsForm({ initial }) {
       <p className="bk-muted">Example: on a 15-token session the platform receives {formatTokens(15 * fee / 100)} and the practitioner receives {formatTokens(15 - 15 * fee / 100)}.</p>
       {error && <p className="bk-error" role="alert">{error}</p>}
       {notice && <Notice tone="success">{notice}</Notice>}
-      <button type="submit" className="bk-button" disabled={busy}>{busy ? "Saving…" : "Save settings"}</button>
+      <button type="submit" className="bk-button sa-primary" disabled={busy}>{busy ? "Saving…" : "Save settings"}</button>
     </form>
   );
 }
