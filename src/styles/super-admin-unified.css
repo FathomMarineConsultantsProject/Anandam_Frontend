@@ -42,3 +42,11 @@
 .sa-unified .bk-error {color:#a12626; margin:10px 0;}
 @media(max-width:900px){.sa-unified .bk-form{grid-template-columns:repeat(2,minmax(0,1fr));}.sa-page > .sa-tabs{gap:5px;}}
 @media(max-width:600px){.sa-unified .bk-form{grid-template-columns:1fr;}.sa-unified .bk-toolbar select{margin-left:0;}.sa-unified .bk-card{padding:12px;}}
+
+/* Shared legacy search toolbar: avoid absolute icon positioning from booking CSS. */
+.sa-page .sa-unified .bk-toolbar {align-items:center; gap:8px;}
+.sa-page .sa-unified .bk-toolbar .bk-search {position:relative; display:flex; align-items:center; gap:8px; height:36px; min-height:36px; padding:0 12px; box-sizing:border-box;}
+.sa-page .sa-unified .bk-toolbar .bk-search > svg {position:static !important; inset:auto !important; transform:none !important; display:block; flex:0 0 16px; width:16px; height:16px; margin:0; color:#757575; pointer-events:none;}
+.sa-page .sa-unified .bk-toolbar .bk-search > input.bk-input {position:static; flex:1 1 0; width:100%; min-width:0; height:100%; min-height:0; margin:0; padding:0 !important; border:0 !important; background:transparent; box-shadow:none; line-height:normal; font-size:13px; outline:none;}
+.sa-page .sa-unified .bk-toolbar .bk-search:focus-within {outline:2px solid #B88A32; outline-offset:1px;}
+.sa-page .sa-unified .bk-toolbar > select, .sa-page .sa-unified .bk-toolbar > button[type="submit"] {height:36px; min-height:36px; margin-top:0; margin-bottom:0; align-self:center; box-sizing:border-box; font-size:13px;}
