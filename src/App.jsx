@@ -191,16 +191,17 @@ function RequireSiteAccess({
 
 
 /* =====================================================
-   MARKETPLACE INVITE ACCESS
-   All signed-in roles can open Invite after quick mood.
+   MARKETPLACE INVITE AND FLEET CARE ACCESS
+   All signed-in roles can open Invite and Fleet Care after quick mood.
    All other Marketplace tabs keep their site-access gate.
    ===================================================== */
 function RequireMarketplaceOrInviteAccess({ children }) {
   const location = useLocation();
-  const isInviteTab =
-    new URLSearchParams(location.search).get("tab") === "invite";
+  const isFreeMarketplaceTab = ["invite", "fleet-care"].includes(
+    new URLSearchParams(location.search).get("tab")
+  );
 
-  return isInviteTab ? (
+  return isFreeMarketplaceTab ? (
     <RequireAuth>{children}</RequireAuth>
   ) : (
     <RequireSiteAccess>{children}</RequireSiteAccess>
@@ -361,7 +362,7 @@ function MarketplaceRoleEntry() {
   if (
     user?.role ===
       "PRACTITIONER" &&
-      !["experiences", "invite", "stays", "families", "programmes", "children"].includes(
+      !["experiences", "invite", "stays", "families", "programmes", "children", "fleet-care"].includes(
         new URLSearchParams(window.location.search).get("tab")
       )
   ) {

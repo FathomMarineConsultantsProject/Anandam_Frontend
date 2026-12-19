@@ -1,9 +1,11 @@
+
 import { useSearchParams, useNavigate } from "react-router-dom";
 import MarketplaceEntryPage from "./MarketplaceEntryPage";
 import MarketplaceStaysPage from "./MarketplaceStaysPage";
 import MarketplaceChildrenPage from "./MarketplaceChildrenPage";
 import MarketplaceExperiencesPage from "./MarketplaceExperiencesPage";
 import MarketplaceInvitePage from "./MarketplaceInvitePage";
+import MarketplaceFleetCarePage from "./MarketplaceFleetCarePage";
 import SharedTokensNotice from "../components/marketplace/SharedTokensNotice";
 import "../styles/marketplaceFamilies.css";
 import { getStoredAuthUser } from "../api/authApi";
@@ -14,7 +16,9 @@ const TABS = [
   ["children", "Children & Abode"],
   ["experiences", "Member Stories"],
   ["invite", "Invite"],
+  ["fleet-care", "Fleet Care"],
 ];
+
 const OLD_TABS = { families: "stays", programmes: "stays" };
 
 export default function MarketplaceHubPage() {
@@ -66,6 +70,8 @@ export default function MarketplaceHubPage() {
         <MarketplaceChildrenPage />
       ) : tab === "experiences" ? (
         <MarketplaceExperiencesPage embedded />
+      ) : tab === "fleet-care" ? (
+        <MarketplaceFleetCarePage />
       ) : (
         <MarketplaceInvitePage />
       )}
