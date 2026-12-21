@@ -65,6 +65,7 @@ import AppLayout from "./components/layout/AppLayout";
 import InquiriesPage from "./pages/InquiriesPage";
 import InquiryDetailPage from "./pages/InquiryDetailPage";
 import AdminPlatformPage from "./pages/AdminPlatformPage";
+import CompanyAdminPage from "./pages/CompanyAdminPage";
 import BookSessionPage from "./pages/BookSessionPage";
 import AvailabilityPage from "./pages/AvailabilityPage";
 import EarningsPage from "./pages/EarningsPage";
@@ -404,6 +405,30 @@ function ProfileEntry() {
 
 
 /* UI guard only. The API enforces the SUPER_ADMIN role. */
+function RequireCompanyAdmin({ children }) {
+  if (!getStoredToken()) {
+    return <ToSignIn />;
+  }
+
+  const role = getStoredAuthUser()?.role;
+
+  const companyId = new URLSearchParams(
+    window.location.search
+  ).get("companyId");
+
+  const isCompanyAdmin =
+    role === "COMPANY_ADMIN";
+
+  const isSuperAdminPreview =
+    role === "SUPER_ADMIN" && Boolean(companyId);
+
+  if (!isCompanyAdmin && !isSuperAdminPreview) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
+}
+
 function RequireSuperAdmin({ children }) {
   if (!getStoredToken()) {
     return <ToSignIn />;
@@ -708,6 +733,17 @@ function AppRoutes() {
                 <BookSessionPage />
               </AppLayout>
             </RequireNormalUserSiteAccess>
+          }
+        />
+
+        <Route
+          path="/admin/company"
+          element={
+            <RequireCompanyAdmin>
+              <AppLayout>
+                <CompanyAdminPage />
+              </AppLayout>
+            </RequireCompanyAdmin>
           }
         />
 

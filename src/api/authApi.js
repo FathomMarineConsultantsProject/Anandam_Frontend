@@ -1,5 +1,11 @@
+
 import { apiRequest } from "./client";
-import { saveAuthSession, clearAuthSession, getStoredRefreshToken } from "../utils/storage";
+import {
+  saveAuthSession,
+  clearAuthSession,
+  getStoredRefreshToken,
+  getStoredToken,
+} from "../utils/storage";
 
 const AUTH_USER_KEY = "anandam_auth_user";
 const PRACTITIONER_ONBOARDING_KEY = "anandam_practitioner_onboarding";
@@ -42,6 +48,75 @@ export function getStoredAuthUser() {
   } catch {
     return null;
   }
+}
+
+// NEW: Refresh authenticated user information from the backend.
+export async function refreshAuthUser() {
+  if (!getStoredToken()) return null;
+
+  const previousUser = getStoredAuthUser();
+
+  if (!previousUser?.id) return null;
+
+  const response = await apiRequest("/profile", {
+    method: "GET",
+  });
+
+  const data = response?.data ?? response;
+
+  // Support common authenticated profile response structures.
+  const candidates = [
+    data?.user,
+    data?.profile?.user,
+    data?.profile,
+    data,
+  ];
+
+  const serverUser = candidates.find(
+    (item) =>
+      item &&
+      typeof item === "object" &&
+      typeof item.role === "string" &&
+      (
+        item.id === previousUser.id ||
+        item.userId === previousUser.id ||
+        (item.id == null && item.userId == null)
+      )
+  );
+
+  // Do not infer or manually grant an admin role.
+  if (!serverUser) {
+    return getStoredAuthUser();
+  }
+
+  const currentUser = getStoredAuthUser();
+
+  // Prevent an old request from overwriting a different account.
+  if (
+    !getStoredToken() ||
+    !currentUser ||
+    currentUser.id !== previousUser.id
+  ) {
+    return currentUser;
+  }
+
+  const updatedUser = {
+    ...currentUser,
+    role: serverUser.role,
+  };
+
+  if (currentUser.role !== updatedUser.role) {
+    localStorage.setItem(
+      AUTH_USER_KEY,
+      JSON.stringify(updatedUser)
+    );
+
+    window.dispatchEvent(
+      new CustomEvent("anandam:profile-updated")
+    );
+  }
+
+  return updatedUser;
 }
 
 export function getStoredPractitionerOnboarding() {

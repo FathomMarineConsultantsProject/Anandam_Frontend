@@ -1,3 +1,4 @@
+
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { CalendarCheck, ShieldCheck, Users } from "lucide-react";
@@ -14,6 +15,9 @@ import blogIcon from "../../assets/navbar/write-blog-icon-1px 1.png";
 import emergencyIcon from "../../assets/navbar/emergency.png";
 import marketplaceIcon from "../../assets/navbar/hugeicons_store-02.png";
 import myPropertyIcon from "../../assets/navbar/hugeicons_real-estate-01.png";
+
+// NEW: Company Admin icon
+import companyAdminIcon from "../../assets/superadmin dashbaord/Anandum_Super_Admin_Icon 1.png";
 
 // Preserve the original items, sizing and paid/free navigation behavior.
 const NAV_ITEMS = [
@@ -69,10 +73,28 @@ const NAV_ITEMS = [
     matchPaths: ["/app/my-property"],
   },
   {
-    id: "admin", label: "Admin", Icon: ShieldCheck, path: "/admin/platform",
-    freeAccess: true, roles: ["SUPER_ADMIN"],
+    id: "admin",
+    label: "Admin",
+    Icon: ShieldCheck,
+    path: "/admin/platform",
+    freeAccess: true,
+    roles: ["SUPER_ADMIN"],
     matchPaths: ["/admin"],
   },
+
+  // NEW: Company Admin navigation
+  {
+    id: "company-admin",
+    label: "Admin",
+    icon: companyAdminIcon,
+    path: "/admin/company",
+    iconSize: 24,
+    iconScale: 1,
+    freeAccess: true,
+    roles: ["COMPANY_ADMIN"],
+    matchPaths: ["/admin/company"],
+  },
+
   {
     id: "emergency", label: "Emergency", icon: emergencyIcon, path: "/app/emergency",
     iconSize: 24, iconScale: 1, freeAccess: false,
@@ -103,9 +125,13 @@ function BottomNav() {
 
   useEffect(() => {
     const syncRole = () => setRole(getRole());
+
+    syncRole();
+
     window.addEventListener("focus", syncRole);
     window.addEventListener("storage", syncRole);
     window.addEventListener("anandam:profile-updated", syncRole);
+
     return () => {
       window.removeEventListener("focus", syncRole);
       window.removeEventListener("storage", syncRole);
