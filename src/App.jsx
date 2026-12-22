@@ -363,7 +363,7 @@ function MarketplaceRoleEntry() {
   if (
     user?.role ===
       "PRACTITIONER" &&
-      !["experiences", "invite", "stays", "families", "programmes", "children", "fleet-care"].includes(
+      !["experiences", "invite", "stays", "families", "programmes", "children", "fleet-care", "gifts"].includes(
         new URLSearchParams(window.location.search).get("tab")
       )
   ) {
