@@ -39,6 +39,7 @@ import {
 } from "../../api/client";
 
 import NotificationBell from "./NotificationBell";
+import HeaderGiftButton from "../gifting/HeaderGiftButton";
 
 import anandamLogo
   from "../../assets/anandum logo.png";
@@ -183,6 +184,11 @@ function getUserAvatar(
 
 
 function AppHeader() {
+  const [giftOpen, setGiftOpen] = useState(false);
+
+  function handleGiftSent() {
+    window.dispatchEvent(new Event("anandam:tokens-updated"));
+  }
   const navigate =
     useNavigate();
 
@@ -468,6 +474,7 @@ function AppHeader() {
     function handleOutside(
       event
     ) {
+      if (giftOpen) return;
       if (
         tokenOpen &&
         tokenDropdownRef.current &&
@@ -502,6 +509,7 @@ function AppHeader() {
     function handleEscape(
       event
     ) {
+      if (giftOpen) return;
       if (
         event.key ===
         "Escape"
@@ -542,6 +550,7 @@ function AppHeader() {
   }, [
     profileOpen,
     tokenOpen,
+    giftOpen,
   ]);
 
 
@@ -550,6 +559,7 @@ function AppHeader() {
   // =====================================================
 
   function handleTokenToggle() {
+    if (giftOpen) return;
     setProfileOpen(
       false
     );
@@ -861,6 +871,7 @@ function AppHeader() {
                       false
                     )
                   }
+                  disabled={giftOpen}
                   aria-label="Close token menu"
                 >
                   ×
@@ -924,6 +935,14 @@ function AppHeader() {
 
                 <div className="anandam-token-menu__divider anandam-token-menu__divider--small" />
 
+
+                <HeaderGiftButton
+                  open={giftOpen}
+                  onOpenChange={setGiftOpen}
+                  onGiftSent={handleGiftSent}
+                />
+
+                <div className="anandam-token-menu__divider anandam-token-menu__divider--small" />
 
                 <div className="anandam-token-menu__request-copy">
                   <strong>
@@ -1025,6 +1044,7 @@ function AppHeader() {
                 profileOpen
               }
               onClick={() => {
+                if (giftOpen) return;
                 setTokenOpen(
                   false
                 );

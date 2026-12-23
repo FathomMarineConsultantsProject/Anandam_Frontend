@@ -1,6 +1,25 @@
-import {useState} from 'react';
-import {Gift} from 'lucide-react';
-import SendGift from './SendGift';
-import '../../styles/gifting.css';
-// Keep the existing token popover mounted while this dialog is open.
-export default function HeaderGiftButton({onGiftSent}){const [open,setOpen]=useState(false);return <div className="gf-header-entry"><strong>Share a little care</strong><p>Share your tokens with family members or crewmates.</p><button className="gf-outline" onClick={()=>setOpen(true)}><Gift size={15}/> Gift tokens</button>{open&&<SendGift onClose={()=>setOpen(false)} onDone={onGiftSent}/>}</div>}
+import { useState } from "react";
+import { Gift } from "lucide-react";
+import SendGift from "./SendGift";
+import "../../styles/gifting.css";
+
+export default function HeaderGiftButton({ onGiftSent, open, onOpenChange }) {
+  const [localOpen, setLocalOpen] = useState(false);
+  const isOpen = open ?? localOpen;
+  function changeOpen(value) {
+    setLocalOpen(value);
+    onOpenChange?.(value);
+  }
+  return (
+    <div className="gf-header-entry">
+      <strong>Gift tokens</strong>
+      <p>Share your tokens with family members or crewmates.</p>
+      <button type="button" className="gf-outline" onClick={() => changeOpen(true)}>
+        <Gift size={15} /> Gift tokens
+      </button>
+      {isOpen && (
+        <SendGift onClose={() => changeOpen(false)} onDone={onGiftSent} />
+      )}
+    </div>
+  );
+}
