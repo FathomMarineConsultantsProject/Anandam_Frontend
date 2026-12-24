@@ -1,0 +1,315 @@
+/* Anandüm Library — scoped styles; AppLayout provides the header and sidebar. */
+.an-library,
+.an-library-reader {
+  --an-lib-paper: #fef9ef;
+  --an-lib-reader-paper: #fcfaf7;
+  --an-lib-text: #0c1421;
+  --an-lib-secondary: #60657c;
+  --an-lib-brand: #712e1e;
+  --an-lib-line: #e6dcc8;
+  --an-lib-card-border: #eee;
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  color: var(--an-lib-text);
+  font-family: Roboto, Arial, sans-serif;
+}
+.an-library *,
+.an-library-reader * {
+  box-sizing: border-box;
+}
+.an-library-marketplace-shell {
+  background: #fef9ef;
+}
+/* Only the Library tab row can scroll when all existing tabs do not fit. */
+.an-library-marketplace-shell > .fm-primary-tabs {
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.an-library-marketplace-shell > .fm-primary-tabs > button {
+  flex-shrink: 0;
+}
+.an-library {
+  background: var(--an-lib-paper);
+  padding: 0 0 24px;
+}
+.an-library-hero {
+  display: flex;
+  min-height: 300px;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(24px, 5vw, 110px);
+  margin: 28px 0 26px;
+}
+.an-library-hero__copy {
+  flex: 1 1 588px;
+  min-width: 0;
+}
+.an-library .an-library-hero__copy h2 {
+  font: 500 36px/42px Roboto, Arial, sans-serif;
+  letter-spacing: normal;
+  color: #000;
+  text-transform: capitalize;
+  margin: 0 0 8px;
+}
+.an-library .an-library-hero__copy p {
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  text-transform: capitalize;
+  color: var(--an-lib-secondary);
+  margin: 0;
+}
+.an-library-hero__art {
+  display: block;
+  width: min(46%, 600px);
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  flex: 0 1 600px;
+  object-fit: contain;
+}
+.an-library-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  margin: 0 0 26px;
+}
+.an-library-filters button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 36px;
+  padding: 8px 14px;
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #757575;
+  font: 400 12px/16px Roboto, Arial, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.an-library-filters button.is-selected {
+  border-color: var(--an-lib-brand);
+  background-color: var(--an-lib-brand);
+  color: #fff;
+}
+.an-library-filters button:not(.is-selected):hover {
+  border-color: var(--an-lib-brand);
+  color: var(--an-lib-brand);
+}
+.an-library-collections {
+  display: flex;
+  flex-direction: column;
+  gap: 42px;
+}
+.an-library-collection {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.an-library .an-library-collection__heading h2 {
+  color: #000;
+  font: 500 28px/33px Roboto, Arial, sans-serif;
+  margin: 0 0 8px;
+}
+.an-library .an-library-collection__heading p {
+  font: 400 14px/20px Roboto, Arial, sans-serif;
+  color: var(--an-lib-secondary);
+  text-transform: capitalize;
+  margin: 0;
+}
+.an-library-grid,
+.an-library-related-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+}
+.an-library-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--an-lib-card-border);
+  border-radius: 8px;
+  color: var(--an-lib-text);
+  background: #fff;
+  text-align: left;
+  text-decoration: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.an-library-card:hover {
+  border-color: #ccb8ab;
+  color: var(--an-lib-text);
+  text-decoration: none;
+  box-shadow: 0 3px 12px rgb(113 46 30 / 7%);
+}
+.an-library-card__art {
+  width: 100%;
+  aspect-ratio: 299.5 / 160;
+  overflow: hidden;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background-color: #fff;
+}
+.an-library-card__art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.an-library-card__details { flex: 1; min-width: 0; }
+.an-library-card .an-library-card__details h3 {
+  margin: 0 0 4px;
+  color: var(--an-lib-text);
+  font: 500 16px/19px Roboto, Arial, sans-serif;
+  text-transform: capitalize;
+  overflow-wrap: anywhere;
+}
+.an-library-card .an-library-card__details p {
+  margin: 0;
+  font: 400 12px/15px Roboto, Arial, sans-serif;
+  color: var(--an-lib-secondary);
+  text-transform: capitalize;
+}
+.an-library-card__time {
+  display: block;
+  border-top: 1px solid var(--an-lib-line);
+  padding-top: 7px;
+  font: 400 12px/14px Roboto, Arial, sans-serif;
+  color: var(--an-lib-secondary);
+  text-transform: capitalize;
+}
+.an-library-card:focus-visible,
+.an-library-filters button:focus-visible,
+.an-library-reader__exit:focus-visible {
+  outline: 2px solid var(--an-lib-brand);
+  outline-offset: 3px;
+}
+/* Reader (does not wrap itself in Marketplace tabs). */
+.an-library-reader {
+  background: var(--an-lib-reader-paper);
+  padding: 24px 0;
+  scroll-margin-top: 80px;
+}
+.an-library-reader__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  margin: 0 0 24px;
+}
+.an-library-reader__exit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  margin-bottom: 5px;
+  font: 400 14px/16px Roboto, Arial, sans-serif;
+  color: var(--an-lib-secondary);
+  text-decoration: none;
+}
+.an-library-reader__exit:hover { color: var(--an-lib-brand); }
+.an-library-reader .an-library-reader__header h1 {
+  margin: 0;
+  color: var(--an-lib-text);
+  font: 400 24px/30px Roboto, Arial, sans-serif;
+  letter-spacing: normal;
+  outline: none;
+}
+.an-library-reader .an-library-reader__header p {
+  margin: 0;
+  font: 400 14px/17px Roboto, Arial, sans-serif;
+  color: var(--an-lib-secondary);
+}
+.an-library-reader__panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  gap: 36px;
+  padding: 32px;
+  border: 1px solid #d9d9d9;
+  border-radius: 20px;
+  background: #fff;
+}
+.an-library-reader__illustration {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.an-library-reader__illustration img {
+  display: block;
+  width: min(100%, 556px);
+  height: auto;
+  aspect-ratio: 556 / 313;
+  object-fit: contain;
+}
+.an-library-reader__prose {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  min-width: 0;
+}
+.an-library-reader .an-library-reader__prose p {
+  font: 400 22px/27px Roboto, Arial, sans-serif;
+  color: var(--an-lib-text);
+  margin: 0;
+  overflow-wrap: break-word;
+}
+.an-library-reader .an-library-reader__prose p.an-library-reader__source {
+  font-size: 16px;
+  line-height: 24px;
+}
+.an-library-reader__related {
+  border-top: 1px solid #e5e5e5;
+  padding-top: 20px;
+}
+.an-library-reader .an-library-reader__related h2 {
+  margin: 0 0 39px;
+  color: var(--an-lib-text);
+  font: 600 28px/38px Roboto, Arial, sans-serif;
+}
+.an-library-related-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.an-library-related-grid .an-library-card__art {
+  aspect-ratio: 600 / 235;
+  border: 0;
+}
+.an-library-related-grid .an-library-card__art img { object-fit: cover; }
+/* Fluid layout, keeping the original four-card / two-card desktop design. */
+@media (max-width: 1100px) {
+  .an-library-hero { gap: 24px; min-height: 250px; }
+  .an-library .an-library-hero__copy h2 { font-size: 30px; line-height: 36px; }
+  .an-library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .an-library-reader .an-library-reader__prose p { font-size: 19px; line-height: 27px; }
+}
+@media (max-width: 650px) {
+  .an-library-hero { flex-direction: column; gap: 16px; align-items: stretch; min-height: 0; margin-top: 20px; }
+  .an-library-hero__copy { flex: 0 1 auto; }
+  .an-library .an-library-hero__copy h2 { font-size: 27px; line-height: 33px; }
+  .an-library-hero__art { width: 100%; max-width: 420px; flex: 0 1 auto; align-self: center; }
+  .an-library-collections { gap: 32px; }
+  .an-library-collection { gap: 12px; }
+  .an-library .an-library-collection__heading h2 { font-size: 24px; line-height: 30px; }
+  .an-library-card { padding: 8px; }
+  .an-library-card .an-library-card__details h3 { font-size: 14px; line-height: 18px; }
+  .an-library-reader { padding: 16px 0; }
+  .an-library-reader__panel { padding: 16px; border-radius: 14px; gap: 24px; }
+  .an-library-reader__prose { gap: 24px; }
+  .an-library-reader .an-library-reader__prose p { font-size: 17px; line-height: 25px; }
+  .an-library-reader .an-library-reader__related h2 { font-size: 24px; line-height: 30px; margin-bottom: 18px; }
+  .an-library-related-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 360px) {
+  .an-library-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .an-library-card { transition: none; }
+}

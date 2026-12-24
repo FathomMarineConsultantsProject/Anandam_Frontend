@@ -6,6 +6,8 @@ import MarketplaceExperiencesPage from "./MarketplaceExperiencesPage";
 import MarketplaceInvitePage from "./MarketplaceInvitePage";
 import MarketplaceFleetCarePage from "./MarketplaceFleetCarePage";
 import MarketplaceGiftsPage from "./MarketplaceGiftsPage";
+import MarketplaceLibraryPage from "./MarketplaceLibraryPage";
+import LibraryStoryPage from "./LibraryStoryPage";
 import SharedTokensNotice from "../components/marketplace/SharedTokensNotice";
 import "../styles/marketplaceFamilies.css";
 import { getStoredAuthUser } from "../api/authApi";
@@ -16,6 +18,7 @@ const TABS = [
   ["children", "Children & Abode"],
   ["experiences", "Member Stories"],
   ["gifts", "Gifts"],
+  ["library", "Library"],
   ["invite", "Invite"],
   ["fleet-care", "Fleet Care"],
 ];
@@ -60,6 +63,8 @@ export default function MarketplaceHubPage() {
       "amenities",
       "basis",
       "included",
+      "story",
+      "libraryCategory",
     ].forEach((key) => updated.delete(key));
 
     setParams(updated);
@@ -74,8 +79,13 @@ export default function MarketplaceHubPage() {
     return <MarketplaceExperiencesPage />;
   }
 
+  // Library story reader matches the full-width Figma screen.
+  if (tab === "library" && params.has("story")) {
+    return <LibraryStoryPage />;
+  }
+
   return (
-    <div className="fm-marketplace-shell">
+    <div className={`fm-marketplace-shell${tab === "library" ? " an-library-marketplace-shell" : ""}`}>
       <SharedTokensNotice />
 
       <header className="fm-marketplace-header">
@@ -151,6 +161,8 @@ export default function MarketplaceHubPage() {
         <MarketplaceExperiencesPage embedded />
       ) : tab === "gifts" ? (
         <MarketplaceGiftsPage />
+      ) : tab === "library" ? (
+        <MarketplaceLibraryPage />
       ) : tab === "fleet-care" ? (
         <MarketplaceFleetCarePage />
       ) : (
