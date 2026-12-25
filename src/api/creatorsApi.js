@@ -1,0 +1,12 @@
+import { apiRequest } from './client';
+const call = async (path, method='GET', body) => { const r = await apiRequest('/creators'+path,{method,...(body===undefined?{}:{body:JSON.stringify(body)})}); return r?.data ?? r; };
+export const listCreators = ({category='',q='',page=1,limit=12}={}) => call('?'+new URLSearchParams({category,q,page,limit}));
+export const getCreatorCategories = () => call('/categories');
+export const getCreator = slug => call('/'+encodeURIComponent(slug));
+export const getInvitationOptions = () => call('/invites/options');
+export const previewInvitations = body => call('/invites/preview','POST',body);
+export const sendInvitations = body => call('/invites','POST',body);
+export const listInvitations = (page=1,limit=20) => call('/invites?'+new URLSearchParams({page,limit}));
+export const resendInvitation = id => call('/invites/'+encodeURIComponent(id)+'/resend','POST');
+export const cancelInvitation = id => call('/invites/'+encodeURIComponent(id)+'/cancel','POST');
+export const rows = (r,...keys) => Array.isArray(r)?r:keys.map(k=>r?.[k]).find(Array.isArray)??[];

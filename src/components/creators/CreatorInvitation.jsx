@@ -1,0 +1,32 @@
+import {useEffect,useState} from 'react';
+import {getInvitationOptions,previewInvitations,sendInvitations,rows} from '../../api/creatorsApi';
+import {getStoredAuthUser} from '../../api/authApi';
+import CreatorEmailTemplates from './CreatorEmailTemplates';
+import art from '../../assets/creators/image 488.png';
+// Static card previews only; the review screen remains dynamic.
+const previewAssets = import.meta.glob('../../assets/creators/*', { eager: true, query: '?url', import: 'default' });
+const templateDesigns = {
+ welcome: { label: 'Minimal', description: 'Simple and clean', image: 'Minimalist Email Preview 1' },
+ collaboration: { label: 'Bold and Funky', description: 'Creative and expressive', image: 'Minimalist Email Preview 2' },
+ short: { label: 'Professional', description: 'Polished and direct', image: 'Minimalist Email Preview 3' },
+ community: { label: 'Warm and Welcoming', description: 'Friendly and inviting', image: 'Minimalist Email Preview 4' },
+};
+function findPreview(name) {
+ return Object.entries(previewAssets).find(([path]) => path.split('/').pop().replace(/\.[^.]+$/, '').toLowerCase() === name?.toLowerCase())?.[1];
+}
+export default function CreatorInvitation(){
+ const [options,setOptions]=useState(null),[raw,setRaw]=useState(''),[key,setKey]=useState('welcome'),[note,setNote]=useState(''),[previews,setPreviews]=useState([]),[names,setNames]=useState({}),[step,setStep]=useState(1),[busy,setBusy]=useState(false),[error,setError]=useState(''),[result,setResult]=useState(null),[index,setIndex]=useState(0);
+ useEffect(()=>{getInvitationOptions().then(setOptions).catch(e=>setError(e.message||'Unable to load invitation options'));},[]);
+ const emails=[...new Set(raw.split(/[,;\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean))];
+ const templates=[...(options?.templates||[])].sort((a,b)=>['welcome','collaboration','short','community'].indexOf(a.key)-['welcome','collaboration','short','community'].indexOf(b.key)); const template=templates.find(t=>t.key===key); const user=getStoredAuthUser(); const sender=user?.fullName||user?.name||'Anandüm member';
+ const payload=()=>({templateKey:key,mode:emails.length===1?'SINGLE':'BULK',note,recipients:emails.map(email=>({email,...(names[email]?.trim()?{name:names[email].trim()}:{})}))});
+ const resetPreview=()=>{setStep(1);setPreviews([]);setResult(null);};
+ async function review(){setError('');if(!emails.length||emails.some(e=>!/^\S+@[^@\s]+\.[^@\s]+$/.test(e))||emails.length>(options?.limits?.bulkMax||50)){setError('Enter valid email addresses within the recipient limit.');return;}setBusy(true);try{const r=await previewInvitations(payload());const p=rows(r,'previews','recipients','items','results');if(!p.length)throw Error('No previews returned. Check API response.');setPreviews(p);setNames(Object.fromEntries(p.map(x=>[x.email,x.name||''])));setIndex(0);setStep(2);}catch(e){setError(e.message||'Preview failed');}finally{setBusy(false);}}
+ async function send(){setBusy(true);setError('');try{setResult(await sendInvitations(payload()));setStep(3);}catch(e){setError(e.message||'Invitation failed');}finally{setBusy(false);}}
+ return <section className="cr-invite"><aside><h2>Invite Your Favourite Creators</h2><p>Welcome the people you admire and share their knowledge, talents and experiences with our community.</p><img src={art} alt="Creator recording content"/></aside><div className="cr-invite-form"><small>Step {Math.min(step,2)} of 2</small><div className="cr-progress"><i style={{width:step===1?'50%':'100%'}}/></div>
+ {error&&<p role="alert" className="cr-error">{error}</p>}
+ {step===1&&<><label>Email addresses<textarea value={raw} onChange={e=>{setRaw(e.target.value);setNames({});}} placeholder="name@example.com"/></label><small>Separate multiple email addresses with a comma. · {emails.length} recipient(s)</small><label>Personal message (optional)<textarea maxLength={options?.limits?.noteMax||1000} value={note} onChange={e=>setNote(e.target.value)}/></label><h3>Select an email template</h3><div className="cr-template-grid">{templates.map(t=>{const design=templateDesigns[t.key];const image=findPreview(design?.image);return <button type="button" key={t.key} className={'cr-template '+(key===t.key?'selected':'')} onClick={()=>setKey(t.key)} aria-pressed={key===t.key}><div className="cr-thumb" style={{display:"flex",justifyContent:"center",alignItems:"center"}}>{image?<img src={image} alt={`${design.label} email preview`} style={{width:"100%",height:"100%",objectFit:"contain",display:"block"}}/>:<div style={{width:"204px",height:"100%",flexShrink:0}}><CreatorEmailTemplates template={t} sender={sender}/></div>}</div><b>{design?.label||t.name}</b><small>{design?.description||t.subject}</small></button>})}</div><div className="cr-actions"><button disabled={busy} onClick={()=>{setRaw('');setNote('');setNames({});setError('');}}>Clear</button><button className="cr-primary" disabled={busy||!template} onClick={review}>Review invitation</button></div></>}
+ {step===2&&<><h3>Review and personalise</h3>{previews.map(p=><label key={p.email}>{p.email}<input value={names[p.email]||''} onChange={e=>setNames(n=>({...n,[p.email]:e.target.value}))}/></label>)}<label>Preview recipient<select value={index} onChange={e=>setIndex(Number(e.target.value))}>{previews.map((p,i)=><option key={p.email} value={i}>{p.email}</option>)}</select></label><p><b>Subject:</b> {previews[index]?.subject}</p><CreatorEmailTemplates template={template} preview={{...previews[index],greeting:`Dear ${names[previews[index]?.email]||previews[index]?.name||'Creator'},`}} sender={sender}/><small>Preview layout only. The server generates the actual invitation link and email.</small>{options?.emailConfigured===false&&<p>Email delivery is not configured. Invitations may be saved without sending.</p>}<div className="cr-actions"><button disabled={busy} onClick={resetPreview}>Back</button><button className="cr-primary" disabled={busy} onClick={send}>{busy?'Sending…':'Send invitation'}</button></div></>}
+ {step===3&&<><h3>Invitation results</h3><p>Sent: {result?.sent??0} · Not sent: {result?.notSent??0} · Skipped: {result?.skipped??0}</p>{rows(result,'results').map((r,i)=><div key={i}><b>{r.email}</b> — {r.status}{r.link&&<input readOnly value={r.link} onFocus={e=>e.target.select()}/>}</div>)}<button onClick={()=>{setRaw('');setNames({});setNote('');resetPreview();}}>Invite more creators</button></>}
+ </div></section>;
+}

@@ -1,4 +1,6 @@
+
 import { useSearchParams, useNavigate } from "react-router-dom";
+
 import MarketplaceEntryPage from "./MarketplaceEntryPage";
 import MarketplaceStaysPage from "./MarketplaceStaysPage";
 import MarketplaceChildrenPage from "./MarketplaceChildrenPage";
@@ -8,6 +10,11 @@ import MarketplaceFleetCarePage from "./MarketplaceFleetCarePage";
 import MarketplaceGiftsPage from "./MarketplaceGiftsPage";
 import MarketplaceLibraryPage from "./MarketplaceLibraryPage";
 import LibraryStoryPage from "./LibraryStoryPage";
+
+// NEW: Creators Marketplace
+import MarketplaceCreatorsPage from "./MarketplaceCreatorsPage";
+import CreatorProfilePage from "./CreatorProfilePage";
+
 import SharedTokensNotice from "../components/marketplace/SharedTokensNotice";
 import "../styles/marketplaceFamilies.css";
 import { getStoredAuthUser } from "../api/authApi";
@@ -18,6 +25,7 @@ const TABS = [
   ["children", "Children & Abode"],
   ["experiences", "Member Stories"],
   ["gifts", "Gifts"],
+  ["creators", "Creators"],
   ["library", "Library"],
   ["invite", "Invite"],
   ["fleet-care", "Fleet Care"],
@@ -65,6 +73,10 @@ export default function MarketplaceHubPage() {
       "included",
       "story",
       "libraryCategory",
+
+      // Creators-related parameters
+      "creator",
+      "creatorCategory",
     ].forEach((key) => updated.delete(key));
 
     setParams(updated);
@@ -79,13 +91,49 @@ export default function MarketplaceHubPage() {
     return <MarketplaceExperiencesPage />;
   }
 
-  // Library story reader matches the full-width Figma screen.
+  // Existing Library story reader.
   if (tab === "library" && params.has("story")) {
     return <LibraryStoryPage />;
   }
 
+  // NEW: Full-width Creator Profile page.
+  // Matches the individual creator profile Figma design.
+  if (tab === "creators" && params.get("creator")) {
+    return (
+      <CreatorProfilePage
+        creatorId={params.get("creator")}
+        onBack={() => {
+          const updated = new URLSearchParams(params);
+
+          updated.set("tab", "creators");
+          updated.delete("creator");
+
+          setParams(updated);
+        }}
+        onSelectCreator={(creatorId) => {
+          const updated = new URLSearchParams(params);
+
+          updated.set("tab", "creators");
+          updated.set("creator", String(creatorId));
+
+          setParams(updated);
+        }}
+      />
+    );
+  }
+
   return (
-    <div className={`fm-marketplace-shell${tab === "library" ? " an-library-marketplace-shell" : ""}`}>
+    <div
+      className={`fm-marketplace-shell${
+        tab === "library"
+          ? " an-library-marketplace-shell"
+          : ""
+      }${
+        tab === "creators"
+          ? " an-creators-marketplace-shell"
+          : ""
+      }`}
+    >
       <SharedTokensNotice />
 
       <header className="fm-marketplace-header">
@@ -161,6 +209,18 @@ export default function MarketplaceHubPage() {
         <MarketplaceExperiencesPage embedded />
       ) : tab === "gifts" ? (
         <MarketplaceGiftsPage />
+      ) : tab === "creators" ? (
+        <MarketplaceCreatorsPage
+          embedded
+          onSelectCreator={(creatorId) => {
+            const updated = new URLSearchParams(params);
+
+            updated.set("tab", "creators");
+            updated.set("creator", String(creatorId));
+
+            setParams(updated);
+          }}
+        />
       ) : tab === "library" ? (
         <MarketplaceLibraryPage />
       ) : tab === "fleet-care" ? (
