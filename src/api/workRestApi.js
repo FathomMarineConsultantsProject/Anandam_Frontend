@@ -202,10 +202,10 @@ export async function getWorkRestDay(date) {
   return unwrapData(response);
 }
 
-export async function updateWorkRestSlots(date, updates) {
+export async function updateWorkRestSlots(date, updates, options = {}) {
   const response = await apiRequest(`/work-hours/day/${date}/slots`, {
     method: "PATCH",
-    body: JSON.stringify({ updates }),
+    body: JSON.stringify({ updates, overwrite: options.overwrite === true }),
   });
 
   return unwrapData(response);
@@ -272,6 +272,7 @@ export async function createManualWorkSession({
   startSlotIndex,
   endSlotIndex,
   timezoneOffsetMinutes,
+  overwrite = true,
 }) {
   return apiRequest("/work-hours/sessions/manual", {
     method: "POST",
@@ -283,6 +284,7 @@ export async function createManualWorkSession({
       startSlotIndex,
       endSlotIndex,
       timezoneOffsetMinutes,
+      overwrite,
     }),
   });
 }

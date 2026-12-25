@@ -38,7 +38,6 @@ import violationsIcon from "../assets/workrest/violations.png";
 import hoursWorkedIcon from "../assets/workrest/hours worked.png";
 import restRecordedIcon from "../assets/workrest/rest record.png";
 import dateRangeIcon from "../assets/workrest/date_range.png";
-import editIcon from "../assets/workrest/edit.png";
 
 import avatar1 from "../assets/profile/avatar 1.png";
 import avatar2 from "../assets/profile/avatar 2.png";
@@ -96,6 +95,8 @@ const REMARKS = [
   "Short MEAL/TEA/BREAK periods are not counted as qualifying rest. Record longer rest periods explicitly as REST.",
   "An incomplete record is not a compliant record; confirm exceptions, emergency duties and compensatory rest under applicable ship procedures.",
 ];
+
+const LAST_LOCATION_KEY = "anandam.workrest.lastLocation";
 
 const STATUS_META = {
   WORK: { letter: "W", label: "Work" },
@@ -599,6 +600,7 @@ function LocationFields({
   setWorkLocation,
   customWorkLocation,
   setCustomWorkLocation,
+  onChoose,
 }) {
   return (
     <>
@@ -611,6 +613,7 @@ function LocationFields({
             const value = event.target.value;
             setWorkLocation(value);
             if (value !== "Other") setCustomWorkLocation("");
+            if (value && value !== "Other" && onChoose) onChoose(value);
           }}
         >
           <option value="">Choose work location</option>
@@ -643,6 +646,8 @@ function LocationFields({
 }
 
 function AddSlotEditor({
+  status,
+  slotLabel,
   manualMode,
   startLabel,
   workLocation,
@@ -654,7 +659,10 @@ function AddSlotEditor({
   manualEndOptions,
   saving,
   activeSession,
+  deleteConfirm,
+  setDeleteConfirm,
   onDirectStatus,
+  onDelete,
   onClockIn,
   onSaveManual,
   onClose,
@@ -662,6 +670,9 @@ function AddSlotEditor({
   workOpen,
   alignRight,
 }) {
+  const recorded = status === "REST" || status === "MEAL";
+  const label = STATUS_META[status]?.label || "Recorded time";
+
   const resolvedLocation = resolveWorkLocation(
     workLocation,
     customWorkLocation
@@ -672,10 +683,30 @@ function AddSlotEditor({
     !saving &&
     !activeSession;
 
-  const canSaveManual =
-    Boolean(resolvedLocation) &&
+  const workDisabled =
+    saving ||
+    (Boolean(activeSession) && !manualMode) ||
+    (recorded && !manualMode);
+
+  function handleEndChange(value) {
+    setManualEndIndex(value);
+
+    if (value !== "" && resolvedLocation && !saving) {
+      onSaveManual(Number(value), resolvedLocation);
+    }
+  }
+
+  function handleLocationChosen(value) {
+    if (manualEndIndex !== "" && !saving) {
+      onSaveManual(Number(manualEndIndex), value);
+    }
+  }
+
+  const needsOtherSave =
+    manualMode &&
+    workLocation === "Other" &&
     manualEndIndex !== "" &&
-    !saving;
+    Boolean(resolvedLocation);
 
   return (
     <div
@@ -685,165 +716,24 @@ function AddSlotEditor({
       onClick={(event) => event.stopPropagation()}
     >
       <div className="wr-slot-popover__menu">
-        <p className="wr-slot-popover__title">Add to selected time</p>
+        <p className="wr-slot-popover__title">
+          {recorded ? `${label} · ${slotLabel}` : "Add to selected time"}
+        </p>
 
-        <button
-          type="button"
-          className="wr-slot-action"
-          onClick={onOpenWork}
-          disabled={Boolean(activeSession) && !manualMode}
-        >
-          <span className="wr-slot-action__left">
-            <span className="wr-status-square is-work" />
-            Work
-          </span>
-          <ChevronRight size={14} />
-        </button>
-
-        <button
-          type="button"
-          className="wr-slot-action"
-          onClick={() => onDirectStatus("REST")}
-          disabled={saving}
-        >
-          <span className="wr-slot-action__left">
-            <span className="wr-status-square is-rest" />
-            Rest
-          </span>
-        </button>
-
-        <button
-          type="button"
-          className="wr-slot-action"
-          onClick={() => onDirectStatus("MEAL")}
-          disabled={saving}
-        >
-          <span className="wr-slot-action__left">
-            <span className="wr-status-square is-meal" />
-            Meal/Tea/Break
-          </span>
-        </button>
-
-        <button
-          type="button"
-          className="wr-slot-action wr-slot-action--cancel"
-          onClick={onClose}
-        >
-          <span className="wr-slot-action__left">
-            <X size={14} />
-            Cancel
-          </span>
-        </button>
-      </div>
-
-      {workOpen && (
-        <div className="wr-slot-popover__work">
-          <p className="wr-slot-popover__title">
-            {manualMode ? "Add missed work session" : "Start work session"}
-          </p>
-
-          {!manualMode && (
-            <div className="wr-popover-info-row">
-              <span>Start time</span>
-              <strong>{startLabel}</strong>
-            </div>
-          )}
-
-          {manualMode && (
-            <label className="wr-popover-field">
-              <span>End time</span>
-              <select
-                value={manualEndIndex}
-                onChange={(event) => setManualEndIndex(event.target.value)}
-              >
-                <option value="">Select end time</option>
-                {manualEndOptions.map((slotIndex) => (
-                  <option key={slotIndex} value={slotIndex}>
-                    {formatEndTime(slotIndex)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-
-          <LocationFields
-            workLocation={workLocation}
-            setWorkLocation={setWorkLocation}
-            customWorkLocation={customWorkLocation}
-            setCustomWorkLocation={setCustomWorkLocation}
-          />
-
-          <button
-            type="button"
-            className="wr-popover-submit"
-            onClick={manualMode ? onSaveManual : onClockIn}
-            disabled={manualMode ? !canSaveManual : !canClockIn}
-          >
-            <Clock3 size={14} />
-            {manualMode ? "Save work session" : "Clock in"}
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function RecordedSlotEditor({
-  status,
-  slotLabel,
-  saving,
-  editing,
-  setEditing,
-  deleteConfirm,
-  setDeleteConfirm,
-  onDirectStatus,
-  onDelete,
-  onClose,
-  alignRight,
-}) {
-  const label = STATUS_META[status]?.label || "Recorded time";
-
-  return (
-    <div
-      className={`wr-slot-popover wr-slot-popover--manage${
-        alignRight ? " is-right" : ""
-      }`}
-      onClick={(event) => event.stopPropagation()}
-    >
-      <div className="wr-slot-popover__menu wr-slot-popover__menu--manage">
-        <p className="wr-slot-popover__title">{label} · {slotLabel}</p>
-
-        {!editing && !deleteConfirm && (
+        {!deleteConfirm && (
           <>
             <button
               type="button"
               className="wr-slot-action"
-              onClick={() => setEditing(true)}
-              disabled={saving}
+              onClick={onOpenWork}
+              disabled={workDisabled}
             >
               <span className="wr-slot-action__left">
-                <Pencil size={14} />
-                Edit
+                <span className="wr-status-square is-work" />
+                Work
               </span>
+              <ChevronRight size={14} />
             </button>
-
-            <button
-              type="button"
-              className="wr-slot-action wr-slot-action--delete"
-              onClick={() => setDeleteConfirm(true)}
-              disabled={saving}
-            >
-              <span className="wr-slot-action__left">
-                <Trash2 size={14} />
-                Delete
-              </span>
-            </button>
-          </>
-        )}
-
-        {editing && (
-          <>
-            <p className="wr-slot-popover__hint">Change this 30-minute slot to:</p>
 
             <button
               type="button"
@@ -869,18 +759,28 @@ function RecordedSlotEditor({
               </span>
             </button>
 
-            <p className="wr-slot-popover__hint is-muted">
-              To record Work here, delete this Rest/Meal slot first.
-            </p>
+            {recorded && (
+              <button
+                type="button"
+                className="wr-slot-action wr-slot-action--delete"
+                onClick={() => setDeleteConfirm(true)}
+                disabled={saving}
+              >
+                <span className="wr-slot-action__left">
+                  <Trash2 size={14} />
+                  Clear
+                </span>
+              </button>
+            )}
 
             <button
               type="button"
               className="wr-slot-action wr-slot-action--cancel"
-              onClick={() => setEditing(false)}
+              onClick={onClose}
             >
               <span className="wr-slot-action__left">
                 <X size={14} />
-                Cancel edit
+                Cancel
               </span>
             </button>
           </>
@@ -888,7 +788,7 @@ function RecordedSlotEditor({
 
         {deleteConfirm && (
           <div className="wr-inline-confirm">
-            <strong>Delete this {label.toLowerCase()} entry?</strong>
+            <strong>Clear this {label.toLowerCase()} entry?</strong>
             <span>{slotLabel} will become unrecorded.</span>
 
             <div className="wr-inline-confirm__actions">
@@ -906,25 +806,77 @@ function RecordedSlotEditor({
                 onClick={onDelete}
                 disabled={saving}
               >
-                Delete
+                Clear
               </button>
             </div>
           </div>
         )}
-
-        {!deleteConfirm && !editing && (
-          <button
-            type="button"
-            className="wr-slot-action wr-slot-action--cancel"
-            onClick={onClose}
-          >
-            <span className="wr-slot-action__left">
-              <X size={14} />
-              Close
-            </span>
-          </button>
-        )}
       </div>
+
+      {workOpen && !deleteConfirm && (
+        <div className="wr-slot-popover__work">
+          <p className="wr-slot-popover__title">
+            {manualMode ? "Work from here until" : "Start work session"}
+          </p>
+
+          <div className="wr-popover-info-row">
+            <span>Start time</span>
+            <strong>{startLabel}</strong>
+          </div>
+
+          {manualMode && (
+            <label className="wr-popover-field">
+              <span>End time</span>
+              <select
+                value={manualEndIndex}
+                onChange={(event) => handleEndChange(event.target.value)}
+                disabled={saving}
+              >
+                <option value="">Select end time</option>
+                {manualEndOptions.map((slotIndex) => (
+                  <option key={slotIndex} value={slotIndex}>
+                    {formatEndTime(slotIndex)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          <LocationFields
+            workLocation={workLocation}
+            setWorkLocation={setWorkLocation}
+            customWorkLocation={customWorkLocation}
+            setCustomWorkLocation={setCustomWorkLocation}
+            onChoose={manualMode ? handleLocationChosen : undefined}
+          />
+
+          {!manualMode && (
+            <button
+              type="button"
+              className="wr-popover-submit"
+              onClick={onClockIn}
+              disabled={!canClockIn}
+            >
+              <Clock3 size={14} />
+              Clock in
+            </button>
+          )}
+
+          {needsOtherSave && (
+            <button
+              type="button"
+              className="wr-popover-submit"
+              onClick={() =>
+                onSaveManual(Number(manualEndIndex), resolvedLocation)
+              }
+              disabled={saving}
+            >
+              <Clock3 size={14} />
+              Save work session
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -943,12 +895,11 @@ function WorkSessionEditor({
   customWorkLocation,
   setCustomWorkLocation,
   saving,
-  editing,
-  setEditing,
   deleteConfirm,
   setDeleteConfirm,
   onSave,
   onDelete,
+  onDirectStatus,
   onClose,
   alignRight,
 }) {
@@ -957,7 +908,13 @@ function WorkSessionEditor({
     customWorkLocation
   );
 
+  const changed =
+    Number(editStartIndex) !== range.startIndex ||
+    Number(editEndIndex) !== range.endIndex ||
+    resolvedLocation !== (session.shipLocation || "");
+
   const canSave =
+    changed &&
     Boolean(resolvedLocation) &&
     editStartIndex !== "" &&
     editEndIndex !== "" &&
@@ -990,38 +947,7 @@ function WorkSessionEditor({
           </button>
         </div>
 
-        {!editing && !deleteConfirm && (
-          <>
-            <div className="wr-work-session-summary">
-              <span>Location</span>
-              <strong>{session.shipLocation || "—"}</strong>
-            </div>
-
-            <div className="wr-manage-actions">
-              <button
-                type="button"
-                className="wr-manage-button"
-                onClick={() => setEditing(true)}
-                disabled={saving}
-              >
-                <Pencil size={14} />
-                Edit
-              </button>
-
-              <button
-                type="button"
-                className="wr-manage-button is-danger"
-                onClick={() => setDeleteConfirm(true)}
-                disabled={saving}
-              >
-                <Trash2 size={14} />
-                Delete
-              </button>
-            </div>
-          </>
-        )}
-
-        {editing && (
+        {!deleteConfirm && (
           <>
             <label className="wr-popover-field">
               <span>Start time</span>
@@ -1058,26 +984,51 @@ function WorkSessionEditor({
               setCustomWorkLocation={setCustomWorkLocation}
             />
 
-            <div className="wr-work-session-editor__footer">
+            <div className="wr-manage-actions">
               <button
                 type="button"
-                className="wr-mini-button is-secondary"
-                onClick={() => setEditing(false)}
+                className="wr-manage-button"
+                onClick={() => onDirectStatus("REST")}
                 disabled={saving}
               >
-                Cancel
+                <span className="wr-status-square is-rest" />
+                Rest
               </button>
 
               <button
                 type="button"
-                className="wr-mini-button is-primary"
-                onClick={onSave}
-                disabled={!canSave}
+                className="wr-manage-button"
+                onClick={() => onDirectStatus("MEAL")}
+                disabled={saving}
               >
-                <Save size={13} />
-                Save changes
+                <span className="wr-status-square is-meal" />
+                Meal
+              </button>
+
+              <button
+                type="button"
+                className="wr-manage-button is-danger"
+                onClick={() => setDeleteConfirm(true)}
+                disabled={saving}
+              >
+                <Trash2 size={14} />
+                Delete
               </button>
             </div>
+
+            {changed && (
+              <div className="wr-work-session-editor__footer">
+                <button
+                  type="button"
+                  className="wr-mini-button is-primary"
+                  onClick={onSave}
+                  disabled={!canSave}
+                >
+                  <Save size={13} />
+                  Save changes
+                </button>
+              </div>
+            )}
           </>
         )}
 
@@ -1287,7 +1238,6 @@ function WorkRestPage() {
 
   const [mlcOpen, setMlcOpen] = useState(false);
   const [remarksOpen, setRemarksOpen] = useState(false);
-  const [editMode, setEditMode] = useState(false);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
 
   const [selectedSlot, setSelectedSlot] = useState(null);
@@ -1296,12 +1246,10 @@ function WorkRestPage() {
   const [customWorkLocation, setCustomWorkLocation] = useState("");
   const [manualEndIndex, setManualEndIndex] = useState("");
 
-  const [slotStatusEditOpen, setSlotStatusEditOpen] = useState(false);
   const [slotDeleteConfirm, setSlotDeleteConfirm] = useState(false);
 
   const [selectedWorkSession, setSelectedWorkSession] = useState(null);
   const [selectedWorkRange, setSelectedWorkRange] = useState(null);
-  const [workSessionEditing, setWorkSessionEditing] = useState(false);
   const [workSessionDeleteConfirm, setWorkSessionDeleteConfirm] = useState(false);
   const [workEditStartIndex, setWorkEditStartIndex] = useState("");
   const [workEditEndIndex, setWorkEditEndIndex] = useState("");
@@ -1374,11 +1322,9 @@ function WorkRestPage() {
     setWorkOpen(false);
     resetLocationFields();
     setManualEndIndex("");
-    setSlotStatusEditOpen(false);
     setSlotDeleteConfirm(false);
     setSelectedWorkSession(null);
     setSelectedWorkRange(null);
-    setWorkSessionEditing(false);
     setWorkSessionDeleteConfirm(false);
     setWorkEditStartIndex("");
     setWorkEditEndIndex("");
@@ -1470,7 +1416,7 @@ function WorkRestPage() {
 
   const manualMode =
     selectedSlot !== null &&
-    (!isToday || editMode || selectedSlot !== currentSlotIndex);
+    (!isToday || selectedSlot !== currentSlotIndex);
 
   const manualEndOptions = useMemo(() => {
     if (selectedSlot === null) return [];
@@ -1576,7 +1522,6 @@ function WorkRestPage() {
     setWorkEditEndIndex(String(range.endIndex));
     setWorkLocation(location.choice);
     setCustomWorkLocation(location.custom);
-    setWorkSessionEditing(false);
     setWorkSessionDeleteConfirm(false);
   }
 
@@ -1586,11 +1531,7 @@ function WorkRestPage() {
     const isFuture = isToday && slotIndex > currentSlotIndex;
     if (isFuture) return;
 
-    if (!isToday && !editMode) return;
-
     if (status === "WORK") {
-      if (!editMode) return;
-
       const session = findWorkSessionForSlot(
         dayData?.sessions,
         selectedDate,
@@ -1619,7 +1560,6 @@ function WorkRestPage() {
       setSelectedSlot(slotIndex);
       setWorkOpen(false);
       setManualEndIndex("");
-      setSlotStatusEditOpen(false);
       setSlotDeleteConfirm(false);
       setError("");
       setNotice("");
@@ -1627,17 +1567,13 @@ function WorkRestPage() {
       return;
     }
 
-    if (status !== "UNRECORDED" && !editMode) return;
-
     setSelectedSlot(slotIndex);
     setSelectedWorkSession(null);
     setSelectedWorkRange(null);
-    setWorkSessionEditing(false);
     setWorkSessionDeleteConfirm(false);
     setWorkOpen(false);
     resetLocationFields();
     setManualEndIndex("");
-    setSlotStatusEditOpen(false);
     setSlotDeleteConfirm(false);
     setError("");
     setNotice("");
@@ -1653,7 +1589,8 @@ function WorkRestPage() {
     try {
       const updatedDay = await updateWorkRestSlots(
         selectedDate,
-        [{ slotIndex: selectedSlot, status }]
+        [{ slotIndex: selectedSlot, status }],
+        { overwrite: true }
       );
 
       await applyDayMutation(updatedDay);
@@ -1714,12 +1651,15 @@ function WorkRestPage() {
     }
   }
 
-  async function handleManualWork() {
-    const location = resolveWorkLocation(workLocation, customWorkLocation);
+  async function handleManualWork(endIndex, locationValue) {
+    const location =
+      locationValue ||
+      resolveWorkLocation(workLocation, customWorkLocation);
 
     if (
       selectedSlot === null ||
-      manualEndIndex === "" ||
+      !Number.isInteger(endIndex) ||
+      endIndex <= selectedSlot ||
       !location ||
       saving
     ) {
@@ -1727,7 +1667,7 @@ function WorkRestPage() {
     }
 
     const startedAt = buildLocalSlotDate(selectedDate, selectedSlot);
-    const endedAt = buildLocalSlotDate(selectedDate, Number(manualEndIndex));
+    const endedAt = buildLocalSlotDate(selectedDate, endIndex);
 
     setSaving(true);
     setError("");
@@ -1740,11 +1680,18 @@ function WorkRestPage() {
         shipLocation: location,
         selectedDate,
         startSlotIndex: selectedSlot,
-        endSlotIndex: Number(manualEndIndex),
+        endSlotIndex: endIndex,
         timezoneOffsetMinutes: startedAt.getTimezoneOffset(),
+        overwrite: true,
       });
 
-      setNotice(result?.message || "Missed work session saved.");
+      try {
+        window.localStorage.setItem(LAST_LOCATION_KEY, location);
+      } catch (storageError) {
+        console.warn("Location memory unavailable:", storageError);
+      }
+
+      setNotice(result?.message || "Work session saved.");
       closeSlotEditor();
 
       if (result?.day) {
@@ -2073,7 +2020,6 @@ function WorkRestPage() {
                       onCancel={() => setDatePickerOpen(false)}
                       onChoose={(dateKey) => {
                         setSelectedDate(dateKey);
-                        setEditMode(false);
                         setDatePickerOpen(false);
                         closeSlotEditor();
                       }}
@@ -2081,29 +2027,6 @@ function WorkRestPage() {
                   ) : null}
                 </div>
 
-                <button
-                  type="button"
-                  className={`wr-edit-button${editMode ? " is-active" : ""}`}
-                  aria-pressed={editMode}
-                  title={
-                    editMode
-                      ? "Finish editing the selected date"
-                      : "Edit recorded Work, Rest or Meal entries"
-                  }
-                  onClick={() => {
-                    setDatePickerOpen(false);
-                    setEditMode((value) => !value);
-                    closeSlotEditor();
-                  }}
-                >
-                  <img
-                    src={editIcon}
-                    alt=""
-                    aria-hidden="true"
-                    draggable="false"
-                  />
-                  <span>{editMode ? "Done" : "Edit"}</span>
-                </button>
               </div>
             </div>
 
@@ -2117,12 +2040,6 @@ function WorkRestPage() {
                 </span>
               ))}
             </div>
-
-            {editMode && (
-              <div className="wr-edit-mode-note">
-                Edit mode is on. Select any recorded Work, Rest or Meal block to edit or delete it.
-              </div>
-            )}
 
             {activeSession && selectedDate === todayKey && (
               <div className="wr-active-banner">
@@ -2160,14 +2077,8 @@ function WorkRestPage() {
                           const meta = STATUS_META[status] || STATUS_META.UNRECORDED;
                           const selected = selectedSlot === slotIndex;
                           const isFuture = isToday && slotIndex > currentSlotIndex;
-                          const pastLocked = !isToday && !editMode;
-                          const recordedLocked = status !== "UNRECORDED" && !editMode;
 
-                          const disabled =
-                            saving ||
-                            isFuture ||
-                            pastLocked ||
-                            recordedLocked;
+                          const disabled = saving || isFuture;
 
                           return (
                             <div key={slotIndex} className="wr-slot-anchor">
@@ -2175,18 +2086,12 @@ function WorkRestPage() {
                                 type="button"
                                 className={`wr-time-slot wr-time-slot--${status.toLowerCase()}${
                                   selected ? " is-selected" : ""
-                                }${editMode && status !== "UNRECORDED" ? " is-editable" : ""}`}
+                                }${status !== "UNRECORDED" ? " is-editable" : ""}`}
                                 onClick={() => handleSlotClick(slotIndex, status)}
                                 disabled={disabled}
                                 title={
                                   isFuture
                                     ? "Future time cannot be updated yet."
-                                    : pastLocked
-                                    ? "Click Edit to update a previous date."
-                                    : recordedLocked
-                                    ? "Click Edit to manage this recorded time."
-                                    : editMode && status !== "UNRECORDED"
-                                    ? `Edit or delete ${meta.label}`
                                     : meta.label
                                 }
                               >
@@ -2197,8 +2102,13 @@ function WorkRestPage() {
                                 {formatSlotTime(slotIndex)}
                               </span>
 
-                              {selected && selectedStatus === "UNRECORDED" && (
+                              {selected &&
+                                (selectedStatus === "UNRECORDED" ||
+                                  selectedStatus === "REST" ||
+                                  selectedStatus === "MEAL") && (
                                 <AddSlotEditor
+                                  status={selectedStatus}
+                                  slotLabel={formatSlotTime(slotIndex)}
                                   manualMode={manualMode}
                                   startLabel={
                                     manualMode
@@ -2214,35 +2124,37 @@ function WorkRestPage() {
                                   manualEndOptions={manualEndOptions}
                                   saving={saving}
                                   activeSession={activeSession}
+                                  deleteConfirm={slotDeleteConfirm}
+                                  setDeleteConfirm={setSlotDeleteConfirm}
                                   onDirectStatus={handleDirectStatus}
+                                  onDelete={handleDeleteSlot}
                                   onClockIn={handleClockIn}
                                   onSaveManual={handleManualWork}
                                   onClose={closeSlotEditor}
                                   onOpenWork={() => {
                                     setWorkOpen(true);
                                     setManualEndIndex("");
+                                    if (!workLocation) {
+                                      try {
+                                        const last =
+                                          window.localStorage.getItem(
+                                            LAST_LOCATION_KEY
+                                          );
+
+                                        if (last) {
+                                          const parts = splitLocation(last);
+                                          setWorkLocation(parts.choice);
+                                          setCustomWorkLocation(parts.custom);
+                                        }
+                                      } catch (storageError) {
+                                        console.warn("Location memory unavailable:", storageError);
+                                      }
+                                    }
                                   }}
                                   workOpen={workOpen}
                                   alignRight={sectionSlotIndex >= 8}
                                 />
                               )}
-
-                              {selected &&
-                                (selectedStatus === "REST" || selectedStatus === "MEAL") && (
-                                  <RecordedSlotEditor
-                                    status={selectedStatus}
-                                    slotLabel={formatSlotTime(slotIndex)}
-                                    saving={saving}
-                                    editing={slotStatusEditOpen}
-                                    setEditing={setSlotStatusEditOpen}
-                                    deleteConfirm={slotDeleteConfirm}
-                                    setDeleteConfirm={setSlotDeleteConfirm}
-                                    onDirectStatus={handleDirectStatus}
-                                    onDelete={handleDeleteSlot}
-                                    onClose={closeSlotEditor}
-                                    alignRight={sectionSlotIndex >= 8}
-                                  />
-                                )}
 
                               {selected &&
                                 selectedStatus === "WORK" &&
@@ -2262,12 +2174,11 @@ function WorkRestPage() {
                                     customWorkLocation={customWorkLocation}
                                     setCustomWorkLocation={setCustomWorkLocation}
                                     saving={saving}
-                                    editing={workSessionEditing}
-                                    setEditing={setWorkSessionEditing}
                                     deleteConfirm={workSessionDeleteConfirm}
                                     setDeleteConfirm={setWorkSessionDeleteConfirm}
                                     onSave={handleUpdateWorkSession}
                                     onDelete={handleDeleteWorkSession}
+                                    onDirectStatus={handleDirectStatus}
                                     onClose={closeSlotEditor}
                                     alignRight={sectionSlotIndex >= 8}
                                   />
