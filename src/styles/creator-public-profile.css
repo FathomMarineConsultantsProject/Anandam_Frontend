@@ -1,0 +1,12 @@
+.cr-public-profile .cr-profile-title{font-weight:600;color:#712e1e}
+.cr-public-profile .cr-profile-about{white-space:pre-wrap;overflow-wrap:anywhere}
+.cr-public-profile .cr-public-portfolio{display:grid;gap:10px;margin-top:12px}
+.cr-public-profile .cr-public-item{display:flex;align-items:flex-start;gap:14px;padding:14px;border:1px solid #e4e1dd;border-radius:10px;background:white;min-width:0}
+.cr-public-profile .cr-public-item>div{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+.cr-public-profile .cr-public-item img{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:6px}
+.cr-public-profile .cr-public-item small{color:#676767;text-transform:capitalize}
+.cr-public-profile .cr-public-item p{margin:0;color:#626262}
+.cr-public-profile .cr-public-item a{color:#712e1e;text-decoration:underline;width:fit-content}
+.cr-public-profile .cr-public-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.cr-public-profile .cr-public-gallery img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+@media(max-width:640px){.cr-public-profile .cr-public-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.cr-public-profile .cr-public-item img{width:88px}}

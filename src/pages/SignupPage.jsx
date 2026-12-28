@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 
 import {
   needsCode,
@@ -36,6 +36,8 @@ import bgLeaf from "../assets/loginpage/image9.png";
 import backgroundWave from "../assets/landing/about-wave.png";
 
 import "../styles/signup.css";
+import "../styles/creator-signup.css";
+import { creatorSignupIntent, creatorSignupPayload, creatorSignupProblem, signupVerificationPayload } from "../utils/creatorSignupContract";
 
 /* Same pose sequence and timing as the redesigned login page. */
 const LEAF_FRAMES = [
@@ -229,6 +231,8 @@ function ResortSlideshow() {
 
 function SignupPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const creatorIntent = creatorSignupIntent(location.search);
 
   const [form, setForm] = useState({
     fullName: "",
@@ -239,8 +243,9 @@ function SignupPage() {
   const [apiError, setApiError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [accountType, setAccountType] = useState("USER");
+  const [accountType, setAccountType] = useState(() => creatorIntent.selected ? "CREATOR" : new URLSearchParams(location.search).get("role") === "PRACTITIONER" ? "PRACTITIONER" : "USER");
   const [challenge, setChallenge] = useState(null);
+  const isCreatorSignup = creatorIntent.fromInvitation || accountType === "CREATOR";
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -286,8 +291,16 @@ function SignupPage() {
     return errors;
   }
 
-  function finishSignup(signupData) {
-    if (accountType === "RESORT_OWNER") {
+  function finishSignup(signupData, submittedAccountType = accountType) {
+    if (submittedAccountType === "CREATOR") {
+      if (signupData?.user?.role !== "PRACTITIONER") {
+        throw new Error("The server did not assign the practitioner role to this creator account. Please contact Anandüm support; do not register again.");
+      }
+      // Query is only a UI expectation; GET /creators/me must authorize the creator.
+      navigate("/practitioner/onboarding?creator=expected", { replace: true });
+      return;
+    }
+    if (submittedAccountType === "RESORT_OWNER") {
       beginResortSignup({
         fullName: form.fullName.trim(),
         email: form.email.trim(),
@@ -317,6 +330,11 @@ function SignupPage() {
 
     setApiError("");
 
+    if (isCreatorSignup) {
+      const problem = creatorSignupProblem(creatorIntent);
+      if (problem) { setApiError(problem); return; }
+    }
+
     const errors = validate();
     setFieldErrors(errors);
 
@@ -330,19 +348,25 @@ function SignupPage() {
     setLoading(true);
 
     try {
-      const started = await registerUser({
-        fullName,
-        email,
-        password: form.password,
-        accountType,
-      });
+      const base = { fullName, email, password: form.password };
+      const submittedAccountType = isCreatorSignup ? "CREATOR" : accountType;
+      const payload = isCreatorSignup
+        ? creatorSignupPayload(base, creatorIntent)
+        : { ...base, accountType: submittedAccountType };
+      const started = await registerUser(payload);
 
       if (needsCode(started)) {
-        setChallenge(started);
+        // Keep the original selector and creator token for this very challenge.
+        // Never use a new URL or a different account tab to verify an old OTP.
+        setChallenge({
+          ...started,
+          submittedAccountType,
+          ...(isCreatorSignup ? { creatorRef: payload.ref } : {}),
+        });
         return;
       }
 
-      finishSignup(started);
+      finishSignup(started, submittedAccountType);
     } catch (error) {
       const message = getUserFriendlyError(
         error,
@@ -394,9 +418,9 @@ function SignupPage() {
       <main className="anandam-signup-layout">
         <section
           className="anandam-signup-visual"
-          aria-label={accountType === "RESORT_OWNER" ? "Resort illustrations" : "Wellness illustration"}
+          aria-label={!isCreatorSignup && accountType === "RESORT_OWNER" ? "Resort illustrations" : "Wellness illustration"}
         >
-          {accountType === "RESORT_OWNER" ? <ResortSlideshow /> : <AnimatedLeaf />}
+          {!isCreatorSignup && accountType === "RESORT_OWNER" ? <ResortSlideshow /> : <AnimatedLeaf />}
         </section>
 
         {challenge ? (
@@ -406,7 +430,10 @@ function SignupPage() {
               intro="One last step to create your account."
               challenge={challenge}
               submitLabel="Verify and create account"
-              onVerify={async (code) => finishSignup(await verifyRegistrationCode({ challengeId: challenge.challengeId, code }))}
+              onVerify={async (code) => finishSignup(
+                await verifyRegistrationCode(signupVerificationPayload(challenge, code)),
+                challenge.submittedAccountType
+              )}
               onResend={() => resendCode(challenge.challengeId)}
               onBack={() => setChallenge(null)}
             />
@@ -431,17 +458,17 @@ function SignupPage() {
             aria-busy={loading}
           >
             <div
-              className="anandam-signup-account-tabs"
+              className="anandam-signup-account-tabs anandam-creator-tabs"
               role="tablist"
               aria-label="Account type"
             >
               <button
                 type="button"
                 role="tab"
-                aria-selected={accountType === "USER"}
-                className={accountType === "USER" ? "is-active" : ""}
-                onClick={() => setAccountType("USER")}
-                disabled={loading}
+                aria-selected={!isCreatorSignup && accountType === "USER"}
+                className={!isCreatorSignup && accountType === "USER" ? "is-active" : ""}
+                onClick={() => { setAccountType("USER"); setApiError(""); }}
+                disabled={loading || creatorIntent.fromInvitation}
               >
                 Personal account
               </button>
@@ -449,10 +476,10 @@ function SignupPage() {
               <button
                 type="button"
                 role="tab"
-                aria-selected={accountType === "PRACTITIONER"}
-                className={accountType === "PRACTITIONER" ? "is-active" : ""}
-                onClick={() => setAccountType("PRACTITIONER")}
-                disabled={loading}
+                aria-selected={!isCreatorSignup && accountType === "PRACTITIONER"}
+                className={!isCreatorSignup && accountType === "PRACTITIONER" ? "is-active" : ""}
+                onClick={() => { setAccountType("PRACTITIONER"); setApiError(""); }}
+                disabled={loading || creatorIntent.fromInvitation}
               >
                 Coaching / Practitioner 
               </button>
@@ -460,14 +487,43 @@ function SignupPage() {
               <button
                 type="button"
                 role="tab"
-                aria-selected={accountType === "RESORT_OWNER"}
-                className={accountType === "RESORT_OWNER" ? "is-active" : ""}
-                onClick={() => setAccountType("RESORT_OWNER")}
+                aria-selected={isCreatorSignup}
+                className={isCreatorSignup ? "is-active" : ""}
+                onClick={() => { setAccountType("CREATOR"); setApiError(""); }}
                 disabled={loading}
+              >
+                Creator
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!isCreatorSignup && accountType === "RESORT_OWNER"}
+                className={!isCreatorSignup && accountType === "RESORT_OWNER" ? "is-active" : ""}
+                onClick={() => { setAccountType("RESORT_OWNER"); setApiError(""); }}
+                disabled={loading || creatorIntent.fromInvitation}
               >
                 Resorts / Ashrams
               </button>
             </div>
+
+            {isCreatorSignup && (
+              <p className="anandam-creator-signup-note">
+                {creatorIntent.token
+                  ? "You’re joining Anandüm as an invited creator. Use the email address that received your invitation."
+                  : "Creator registration requires an invitation. Open the Join Anandüm link in your email."}
+              </p>
+            )}
+            {creatorIntent.fromInvitation && (
+              <button type="button" className="anandam-creator-signup-note" disabled={loading}
+                onClick={() => {
+                  setAccountType("USER");
+                  setApiError("");
+                  navigate("/signup", { replace: true });
+                }}>
+                Use normal signup instead
+              </button>
+            )}
 
             <div className="anandam-signup-fields">
               <div className="anandam-signup-field">

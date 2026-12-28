@@ -1,4 +1,3 @@
-
 import { apiRequest } from "./client";
 import {
   saveAuthSession,
@@ -148,8 +147,14 @@ export async function registerUser(payload) {
   return needsCode(data) ? data : persistAuthPayload(data);
 }
 
-export async function verifyRegistrationCode({ challengeId, code }) {
-  return persistAuthPayload(await publicPost("/auth/register/verify", { challengeId, code }));
+// Creator invitation reference must survive email verification.
+// Existing callers without ref send exactly the same body as before.
+export async function verifyRegistrationCode({ challengeId, code, ref }) {
+  return persistAuthPayload(await publicPost("/auth/register/verify", {
+    challengeId,
+    code,
+    ...(ref ? { ref } : {}),
+  }));
 }
 
 export async function loginUser(payload) {

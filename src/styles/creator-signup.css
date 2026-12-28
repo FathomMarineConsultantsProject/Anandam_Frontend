@@ -1,0 +1,4 @@
+/* Add one creator choice to the supplied signup, keeping the existing visuals. */
+.anandam-signup-account-tabs.anandam-creator-tabs {flex-wrap:wrap;gap:4px}
+.anandam-signup-account-tabs.anandam-creator-tabs button {flex:1 1 42%;min-width:0;white-space:normal}
+.anandam-creator-signup-note {font-size:13px;line-height:1.5;color:#712e1e;margin:0}

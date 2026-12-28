@@ -55,6 +55,7 @@ import MyAppointmentsPage from "./pages/MyAppointmentsPage";
 import VideoCallLobbyPage from "./pages/VideoCallLobbyPage";
 import VideoCallRoomPage from "./pages/VideoCallRoomPage";
 import PractitionerOnboardingPage from "./pages/PractitionerOnboardingPage";
+import CreatorAwarePractitionerPage from "./components/creators/CreatorAwarePractitionerPage";
 import ResortOnboardingEntry from "./pages/ResortOnboardingEntry";
 import MyPropertiesPage from "./pages/MyPropertiesPage";
 
@@ -363,7 +364,7 @@ function MarketplaceRoleEntry() {
   if (
     user?.role ===
       "PRACTITIONER" &&
-      !["experiences", "invite", "stays", "families", "programmes", "children", "fleet-care", "gifts"].includes(
+      !["experiences", "invite", "stays", "families", "programmes", "children", "fleet-care", "gifts", "creators", "library"].includes(
         new URLSearchParams(window.location.search).get("tab")
       )
   ) {
@@ -391,7 +392,7 @@ function ProfileEntry() {
   if (getStoredAuthUser()?.role === "PRACTITIONER") {
     return (
       <RequireAuth>
-        <PractitionerOwnProfilePage />
+        <CreatorAwarePractitionerPage mode="profile" fallback={<PractitionerOwnProfilePage />} />
       </RequireAuth>
     );
   }
@@ -565,7 +566,7 @@ function AppRoutes() {
           path="/practitioner/onboarding"
           element={
             <RequirePractitioner>
-              <PractitionerOnboardingPage />
+              <CreatorAwarePractitionerPage fallback={<PractitionerOnboardingPage />} />
             </RequirePractitioner>
           }
         />
