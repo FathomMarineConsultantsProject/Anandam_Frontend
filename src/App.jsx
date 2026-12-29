@@ -30,6 +30,7 @@ import BlogsPage from "./pages/BlogsPage";
 import BlogEditorPage from "./pages/BlogEditorPage";
 import BlogDetailPage from "./pages/BlogDetailPage";
 import PublicBlogPage from "./pages/PublicBlogPage";
+import PublicCommunityStoryPage from "./pages/PublicCommunityStoryPage";
 
 import SleepStoriesPage from "./pages/SleepStoriesPage";
 import SleepPlayerPage from "./pages/SleepPlayerPage";
@@ -364,7 +365,7 @@ function MarketplaceRoleEntry() {
   if (
     user?.role ===
       "PRACTITIONER" &&
-      !["experiences", "invite", "stays", "families", "programmes", "children", "fleet-care", "gifts", "creators", "library"].includes(
+      !["experiences", "invite", "stays", "families", "programmes", "children", "fleet-care", "gifts", "creators", "library", "community"].includes(
         new URLSearchParams(window.location.search).get("tab")
       )
   ) {
@@ -521,6 +522,12 @@ function AppRoutes() {
           }
         />
 
+
+        {/* Public Community story links: only EVERYONE stories are returned by the API. */}
+        <Route
+          path="/blog/community/:shareToken"
+          element={<PublicCommunityStoryPage />}
+        />
 
         {/* Existing login welcome screen: keep for every account type. */}
         <Route
