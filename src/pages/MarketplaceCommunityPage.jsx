@@ -22,7 +22,7 @@ function Countdown({contest}) {
 function Hero({contest,open,onEnter,onStories}) {
   const live=Boolean(contest&&(contest.state==="UPCOMING"||open));
   const images=["contest-mountain.webp","contest-wave.webp","contest-turtle.webp"].map(key=>artwork(key));
-  const family=artwork("community-family.webp");
+  const family = artwork("Component 60784.png");
   return <section className={`cm-hero${live?" cm-hero-contest":""}`}>
     <div className="cm-hero-copy">
       {live&&<div className="cm-competition-badge"><Camera size={16}/> Photography Competition</div>}
