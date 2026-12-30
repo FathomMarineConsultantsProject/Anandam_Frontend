@@ -21,6 +21,7 @@ import {
 
 
 import AppLayout from "../components/layout/AppLayout";
+import SafePassageGame, { SafePassagePreview } from "../components/games/SafePassageGame";
 
 
 
@@ -93,6 +94,7 @@ const GAME_ROUTES = {
   "word-search": `${ROOT_ROUTE}/word-search`,
 
   mandala: `${ROOT_ROUTE}/mandala`,
+  "safe-passage": `${ROOT_ROUTE}/safe-passage`,
 };
 
 /* ========================================================================== */
@@ -465,6 +467,14 @@ function BrainGamesHome({ onOpenGame }) {
             image={ticTacBanner}
             imageAlt="Tic Tac Toe game preview"
             onPlay={() => onOpenGame("tic-tac-toe")}
+          />
+
+          <GameCard
+            title="Safe Passage"
+            description="Navigate the strait and reach safe waters."
+            preview={<SafePassagePreview />}
+            buttonLabel="Play Now"
+            onPlay={() => onOpenGame("safe-passage")}
           />
         </div>
       </div>
@@ -5039,6 +5049,10 @@ function BrainGamesPage() {
       return "mandala";
     }
 
+    if (location.pathname.replace(/\/+$/, "").endsWith("/safe-passage")) {
+      return "safe-passage";
+    }
+
     return null;
   }, [location.pathname]);
 
@@ -5109,6 +5123,10 @@ function BrainGamesPage() {
           <MandalaGame
             onBack={backToGames}
           />
+        ) : null}
+
+        {currentGame === "safe-passage" ? (
+          <SafePassageGame onBack={backToGames} />
         ) : null}
 
       </div>
