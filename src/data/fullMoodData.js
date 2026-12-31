@@ -12,18 +12,18 @@ import moodGreat from "../assets/moodpage/Group 86.gif";
 
 
 // Male mood illustrations
-import m1 from "../assets/moodpage/m1.png";
-import m2 from "../assets/moodpage/m2.png";
-import m3 from "../assets/moodpage/m3.png";
-import m4 from "../assets/moodpage/m4.png";
-import m5 from "../assets/moodpage/m5.png";
+import m1 from "../assets/moodpage/m1.webp";
+import m2 from "../assets/moodpage/m2.webp";
+import m3 from "../assets/moodpage/m3.webp";
+import m4 from "../assets/moodpage/m4.webp";
+import m5 from "../assets/moodpage/m5.webp";
 
 // Female mood illustrations
-import f1 from "../assets/moodpage/f1.png";
-import f2 from "../assets/moodpage/f2.png";
-import f3 from "../assets/moodpage/f3.png";
-import f4 from "../assets/moodpage/f4.png";
-import f5 from "../assets/moodpage/f5.png";
+import f1 from "../assets/moodpage/f1.webp";
+import f2 from "../assets/moodpage/f2.webp";
+import f3 from "../assets/moodpage/f3.webp";
+import f4 from "../assets/moodpage/f4.webp";
+import f5 from "../assets/moodpage/f5.webp";
 
 // ======================================================
 // ENERGY - FROM assets/mood

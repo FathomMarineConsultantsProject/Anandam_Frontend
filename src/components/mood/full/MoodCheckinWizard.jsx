@@ -134,6 +134,8 @@ function VisualChoice({
                     <img
                         key={option.image}
                         src={option.image}
+                        loading="eager"
+                        decoding="async"
                         onError={option.fallbackImage ? (event) => handleMoodImageError(event, option.fallbackImage) : undefined}
                         alt=""
                         className="full-mood-choice__image"
@@ -165,7 +167,7 @@ function StepOne({
     update,
     onContinue,
 }) {
-    const { gender } = useGender();
+    const { gender, loaded } = useGender();
     const moodOptions = useMemo(() => getMoodOptions(gender), [gender]);
     const valid =
         form.mood !== null &&
@@ -180,7 +182,9 @@ function StepOne({
                 </h2>
 
                 <div className="full-mood-five-grid">
-                    {moodOptions.map(
+                    {loaded === false ? (
+                        <p role="status" aria-live="polite" style={{ gridColumn: "1 / -1", minHeight: 100 }}>Loading mood illustrations…</p>
+                    ) : moodOptions.map(
                         (option) => (
                             <VisualChoice
                                 key={option.value}
