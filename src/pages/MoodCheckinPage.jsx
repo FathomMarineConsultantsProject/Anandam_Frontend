@@ -17,6 +17,7 @@ import {
   MoodOverview,
 } from "../components/mood/full/MoodOverview";
 
+import GenderPrompt from "../components/mood/GenderPrompt";
 import MoodCheckinWizard from "../components/mood/full/MoodCheckinWizard";
 
 import {
@@ -276,6 +277,8 @@ function MoodCheckinPage() {
 
       {/* UNIVERSAL LEFT NAV */}
       <BottomNav />
+
+      <GenderPrompt />
 
       {toast && (
         <div

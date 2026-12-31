@@ -70,6 +70,14 @@ const RELATIONSHIP_OPTIONS = [
   "Relative",
 ];
 
+const GENDER_OPTIONS = ["Female", "Male"];
+
+function genderLabel(value) {
+  if (value === "MALE") return "Male";
+  if (value === "FEMALE") return "Female";
+  return "";
+}
+
 const COUNTRY_OPTIONS = [
   "India",
   "United Kingdom",
@@ -209,6 +217,9 @@ function buildForm(profile) {
 
     homeCountry:
       profile?.homeCountry || "",
+
+    gender:
+      genderLabel(profile?.gender),
 
     avatarMode:
       profile?.avatarMode === "AVATAR"
@@ -1020,6 +1031,11 @@ function ProfilePage() {
             form.homeCountry ||
             null,
 
+          gender:
+            form.gender
+              ? form.gender.toUpperCase()
+              : null,
+
           avatarMode:
             form.avatarMode,
 
@@ -1358,6 +1374,13 @@ function ProfilePage() {
                 />
 
                 <DisplayField
+                  label="Gender"
+                  value={genderLabel(
+                    profile?.gender
+                  )}
+                />
+
+                <DisplayField
                   label="Country"
                   value={
                     profile?.homeCountry
@@ -1514,6 +1537,29 @@ function ProfilePage() {
                     }
                     onChange={
                       handleChange
+                    }
+                  />
+
+                  <ProfileDropdown
+                    label="Gender"
+                    value={
+                      form.gender
+                    }
+                    options={
+                      GENDER_OPTIONS
+                    }
+                    onChange={(
+                      value
+                    ) =>
+                      setForm(
+                        (
+                          current
+                        ) => ({
+                          ...current,
+                          gender:
+                            value,
+                        })
+                      )
                     }
                   />
 

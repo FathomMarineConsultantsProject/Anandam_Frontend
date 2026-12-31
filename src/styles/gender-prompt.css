@@ -1,0 +1,122 @@
+.gender-prompt {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(440px, calc(100vw - 24px));
+  height: fit-content;
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 28px 24px 22px;
+  border: 0;
+  border-radius: 22px;
+  background: #fefaf2;
+  color: #1e1d1c;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(24, 17, 10, 0.28);
+}
+
+.gender-prompt::backdrop {
+  background: rgba(30, 29, 28, 0.42);
+}
+
+.gender-prompt h2 {
+  margin: 0 28px 6px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 24px;
+}
+
+.gender-prompt__hint {
+  margin: 0 0 18px;
+  color: #5d5a54;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.gender-prompt button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.gender-prompt button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.gender-prompt button:focus-visible,
+.gender-prompt__option:focus-visible {
+  outline: 3px solid #8a641c;
+  outline-offset: 2px;
+}
+
+.gender-prompt__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+
+.gender-prompt__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gender-prompt__option {
+  min-height: 52px;
+  border: 1px solid #cfc6b2;
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.gender-prompt__option:hover {
+  background: #f6eedc;
+}
+
+.gender-prompt__option[aria-pressed="true"] {
+  border-color: #b4872f;
+  background: #f4e8cd;
+}
+
+.gender-prompt__error {
+  margin: 12px 0 0;
+  color: #9a2f22;
+  font-size: 13px;
+}
+
+.gender-prompt__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.gender-prompt__skip,
+.gender-prompt__save {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 100px;
+  cursor: pointer;
+}
+
+.gender-prompt__skip {
+  border: 1px solid #cfc6b2;
+  background: transparent;
+  color: inherit;
+}
+
+.gender-prompt__save {
+  border: 1px solid #1e1d1c;
+  background: #1e1d1c;
+  color: #fefaf2;
+}

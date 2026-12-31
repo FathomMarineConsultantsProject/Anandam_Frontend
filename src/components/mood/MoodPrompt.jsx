@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { claimMoodPrompt, dismissMoodPrompt, submitMoodCheck } from "../../api/moodApi";
 import { getStoredAuthUser } from "../../api/authApi";
 import { useAuth } from "../../context/AuthContext";
+import { GenderChoice, useGender } from "./GenderPrompt";
 import { getStoredToken } from "../../utils/storage";
 import {
   moodPromptKey,
@@ -25,6 +26,7 @@ import good from "../../assets/moodpage/Group 85.gif";
 import great from "../../assets/moodpage/Group 86.gif";
 
 import "../../styles/mood-prompt.css";
+import "../../styles/gender-prompt.css";
 
 const OWNER = "mood-prompt";
 const SETTLE_MS = 1200;
@@ -53,6 +55,9 @@ function PromptDialog({ userId, onClose }) {
   const closeTimer = useRef(0);
   const [selected, setSelected] = useState(null);
   const [status, setStatus] = useState("idle");
+  const { loaded: genderLoaded, gender } = useGender();
+  const [genderSkipped, setGenderSkipped] = useState(false);
+  const askGender = genderLoaded && gender === null && !genderSkipped;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -98,7 +103,13 @@ function PromptDialog({ userId, onClose }) {
         <X size={18} aria-hidden="true" />
       </button>
 
-      {status === "saved" ? (
+      {askGender ? (
+        <GenderChoice
+          headingId="mood-prompt-title"
+          onSaved={() => setGenderSkipped(true)}
+          onSkip={() => setGenderSkipped(true)}
+        />
+      ) : status === "saved" ? (
         <p className="mood-prompt__thanks" role="status">Thank you. Your check-in is saved.</p>
       ) : (
         <>

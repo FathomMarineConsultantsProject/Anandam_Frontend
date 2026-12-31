@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import AppLayout from "../components/layout/AppLayout";
+import GenderPrompt from "../components/mood/GenderPrompt";
 
 import { getMoodPageData, submitMoodCheck } from "../api/moodApi";
 import { getStoredAuthUser } from "../api/authApi";
@@ -1012,6 +1013,7 @@ function MoodPage() {
           </div>
         </div>
       </div>
+      <GenderPrompt />
     </AppLayout>
   );
 }
