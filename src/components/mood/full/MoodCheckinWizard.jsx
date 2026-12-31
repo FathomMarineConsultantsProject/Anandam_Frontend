@@ -1,3 +1,4 @@
+import { useGender } from "../GenderPrompt";
 import { X } from "lucide-react";
 
 import helpIcon from "../../../assets/mood/help.png";
@@ -9,7 +10,8 @@ import {
 import {
     ENERGY_OPTIONS,
     FEELING_OPTIONS,
-    MOOD_OPTIONS,
+    getMoodOptions,
+    handleMoodImageError,
     STRESS_OPTIONS,
     WORKLOAD_OPTIONS,
     getEnergyLabel,
@@ -125,13 +127,17 @@ function VisualChoice({
                 : ""
                 } ${className}`}
             onClick={onClick}
+            style={className === "gender-mood-choice" ? { minHeight: 120, alignItems: "center", justifyContent: "center" } : undefined}
         >
             {children || (
                 <>
                     <img
+                        key={option.image}
                         src={option.image}
+                        onError={option.fallbackImage ? (event) => handleMoodImageError(event, option.fallbackImage) : undefined}
                         alt=""
                         className="full-mood-choice__image"
+                        style={className === "gender-mood-choice" ? { width: 80, height: 80, maxWidth: "100%", objectFit: "contain", objectPosition: "center", display: "block", margin: "0 auto", flexShrink: 0 } : undefined}
                     />
 
                     <span>
@@ -159,6 +165,8 @@ function StepOne({
     update,
     onContinue,
 }) {
+    const { gender } = useGender();
+    const moodOptions = useMemo(() => getMoodOptions(gender), [gender]);
     const valid =
         form.mood !== null &&
         form.energy !== null &&
@@ -172,11 +180,12 @@ function StepOne({
                 </h2>
 
                 <div className="full-mood-five-grid">
-                    {MOOD_OPTIONS.map(
+                    {moodOptions.map(
                         (option) => (
                             <VisualChoice
                                 key={option.value}
                                 option={option}
+                                className="gender-mood-choice"
                                 selected={
                                     form.mood ===
                                     option.value

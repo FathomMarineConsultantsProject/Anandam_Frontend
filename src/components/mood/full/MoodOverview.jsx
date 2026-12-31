@@ -1,3 +1,4 @@
+import { useGender } from "../GenderPrompt";
 import {
   ArrowLeft,
   Brain,
@@ -19,6 +20,8 @@ import {
   getEntryFeelings,
   getFeelingOption,
   getMoodLabel,
+  getMoodImage,
+  handleMoodImageError,
   getSleepLabel,
   getStressLabel,
   getWorkloadLabel,
@@ -27,6 +30,11 @@ import {
 /* =====================================================
    COMMON METRIC
    ===================================================== */
+
+function MoodMetricIcon({ value, gender }) {
+  const image = getMoodImage(value, gender);
+  return image ? <img key={image} src={image} onError={(event) => handleMoodImageError(event, getMoodImage(value))} alt="" style={{ width: 24, height: 24, objectFit: "contain" }} /> : <Smile size={18} strokeWidth={1.5} />;
+}
 
 function Metric({
   icon,
@@ -125,6 +133,7 @@ function MoodHistoryCard({
   entry,
   onView,
 }) {
+  const { gender } = useGender();
   const isQuick = entry.checkinType === "QUICK";
 
   const feelings =
@@ -176,10 +185,7 @@ function MoodHistoryCard({
             entry.moodScore
           )}
           icon={
-            <Smile
-              size={18}
-              strokeWidth={1.5}
-            />
+            <MoodMetricIcon value={entry.moodScore} gender={gender} />
           }
         />
 
@@ -317,6 +323,7 @@ export function MoodDetails({
   entry,
   onBack,
 }) {
+  const { gender } = useGender();
   if (!entry) {
     return null;
   }
@@ -364,9 +371,7 @@ export function MoodDetails({
               entry.moodScore
             )}
             icon={
-              <Smile
-                size={18}
-              />
+              <MoodMetricIcon value={entry.moodScore} gender={gender} />
             }
           />
 

@@ -14,27 +14,103 @@ const CHOICES = [
 ];
 
 export function useGender() {
-  const [state, setState] = useState({ loaded: false, gender: null });
+  const [state, setState] = useState({
+    loaded: false,
+    gender: null,
+  });
 
   useEffect(() => {
     let active = true;
+    let revision = 0;
 
-    getGender()
-      .then((data) => {
-        if (active) setState({ loaded: true, gender: data?.gender || null });
-      })
-      .catch(() => {
-        if (active) setState({ loaded: true, gender: undefined });
-      });
+    function normalizeGender(value) {
+      const normalized = String(value || "")
+        .trim()
+        .toUpperCase();
 
-    function handleSaved(event) {
-      setState({ loaded: true, gender: event.detail?.gender || null });
+      return normalized === "MALE" ||
+        normalized === "FEMALE"
+        ? normalized
+        : null;
     }
 
-    window.addEventListener(GENDER_SAVED_EVENT, handleSaved);
+    async function loadGender() {
+      const requestRevision = ++revision;
+
+      try {
+        const data = await getGender();
+
+        if (
+          active &&
+          requestRevision === revision
+        ) {
+          setState({
+            loaded: true,
+            gender: normalizeGender(data?.gender),
+          });
+        }
+      } catch {
+        if (
+          active &&
+          requestRevision === revision
+        ) {
+          setState({
+            loaded: true,
+            gender: undefined,
+          });
+        }
+      }
+    }
+
+    function handleSaved(event) {
+      revision++;
+
+      setState({
+        loaded: true,
+        gender: normalizeGender(
+          event.detail?.gender
+        ),
+      });
+    }
+
+    function handleProfileUpdated(event) {
+      if (
+        event.detail &&
+        Object.prototype.hasOwnProperty.call(
+          event.detail,
+          "gender"
+        )
+      ) {
+        handleSaved(event);
+      } else {
+        loadGender();
+      }
+    }
+
+    window.addEventListener(
+      GENDER_SAVED_EVENT,
+      handleSaved
+    );
+
+    window.addEventListener(
+      "anandam:profile-updated",
+      handleProfileUpdated
+    );
+
+    loadGender();
+
     return () => {
       active = false;
-      window.removeEventListener(GENDER_SAVED_EVENT, handleSaved);
+
+      window.removeEventListener(
+        GENDER_SAVED_EVENT,
+        handleSaved
+      );
+
+      window.removeEventListener(
+        "anandam:profile-updated",
+        handleProfileUpdated
+      );
     };
   }, []);
 

@@ -10,6 +10,21 @@ import moodOkay from "../assets/moodpage/Group 83.gif";
 import moodGood from "../assets/moodpage/Group 85.gif";
 import moodGreat from "../assets/moodpage/Group 86.gif";
 
+
+// Male mood illustrations
+import m1 from "../assets/moodpage/m1.png";
+import m2 from "../assets/moodpage/m2.png";
+import m3 from "../assets/moodpage/m3.png";
+import m4 from "../assets/moodpage/m4.png";
+import m5 from "../assets/moodpage/m5.png";
+
+// Female mood illustrations
+import f1 from "../assets/moodpage/f1.png";
+import f2 from "../assets/moodpage/f2.png";
+import f3 from "../assets/moodpage/f3.png";
+import f4 from "../assets/moodpage/f4.png";
+import f5 from "../assets/moodpage/f5.png";
+
 // ======================================================
 // ENERGY - FROM assets/mood
 // ======================================================
@@ -81,6 +96,43 @@ export const MOOD_OPTIONS = [
   },
 ];
 
+const MALE_MOOD_IMAGES = [m1, m2, m3, m4, m5];
+
+const FEMALE_MOOD_IMAGES = [f1, f2, f3, f4, f5];
+
+export function getMoodOptions(gender) {
+  const normalizedGender = String((typeof gender === "object" && gender !== null ? (gender.value ?? gender.gender ?? gender.label ?? gender.name) : gender) || "")
+    .trim()
+    .toUpperCase();
+
+  const images =
+    ["MALE", "M", "MAN"].includes(normalizedGender)
+      ? MALE_MOOD_IMAGES
+      : ["FEMALE", "F", "WOMAN"].includes(normalizedGender)
+        ? FEMALE_MOOD_IMAGES
+        : null;
+
+  return MOOD_OPTIONS.map((mood, index) => ({
+    ...mood,
+    image: images?.[index] ?? mood.image,
+    fallbackImage: mood.image,
+  }));
+}
+
+export function handleMoodImageError(event, fallbackImage) {
+  const img = event.currentTarget;
+  if (fallbackImage && img.getAttribute("src") !== fallbackImage) {
+    img.src = fallbackImage;
+  }
+}
+
+export function getMoodImage(value, gender) {
+  return (
+    getMoodOptions(gender).find(
+      (item) => item.value === Number(value)
+    )?.image || null
+  );
+}
 
 // ======================================================
 // ENERGY

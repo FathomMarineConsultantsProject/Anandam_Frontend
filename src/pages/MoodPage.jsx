@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import AppLayout from "../components/layout/AppLayout";
-import GenderPrompt from "../components/mood/GenderPrompt";
+import GenderPrompt, { useGender } from "../components/mood/GenderPrompt";
 
 import { getMoodPageData, submitMoodCheck } from "../api/moodApi";
 import { getStoredAuthUser } from "../api/authApi";
@@ -17,44 +17,14 @@ import cloverVector from "../assets/moodpage/Vector.png";
 import cloverVectorOne from "../assets/moodpage/Vector (1).png";
 import cloverVectorTwo from "../assets/moodpage/Vector (2).png";
 
-import veryLowMoodImage from "../assets/moodpage/Group 81.gif";
-import lowMoodImage from "../assets/moodpage/Group 82.gif";
-import okayMoodImage from "../assets/moodpage/Group 83.gif";
-import goodMoodImage from "../assets/moodpage/Group 85.gif";
-import greatMoodImage from "../assets/moodpage/Group 86.gif";
+import { getMoodOptions, handleMoodImageError } from "../data/fullMoodData";
 
 import "../styles/mood.css";
 
 const CLOVER_DURATION_MS = 4200;
 const DEFAULT_REDIRECT_MS = 1400;
 
-const MOODS = [
-  {
-    value: 1,
-    label: "Very low",
-    image: veryLowMoodImage,
-  },
-  {
-    value: 2,
-    label: "Low",
-    image: lowMoodImage,
-  },
-  {
-    value: 3,
-    label: "Okay",
-    image: okayMoodImage,
-  },
-  {
-    value: 4,
-    label: "Good",
-    image: goodMoodImage,
-  },
-  {
-    value: 5,
-    label: "Great",
-    image: greatMoodImage,
-  },
-];
+
 
 const CLOVER_IMAGES = [
   cloverVector,
@@ -319,7 +289,10 @@ function MoodOption({
       disabled={disabled}
     >
       <img
+        key={mood.image}
         src={mood.image}
+        onError={(event) => handleMoodImageError(event, mood.fallbackImage)}
+        style={{ width: 96, height: 96, maxWidth: "100%", objectFit: "contain", objectPosition: "center", display: "block", margin: "0 auto", flexShrink: 0 }}
         alt=""
         aria-hidden="true"
         draggable="false"
@@ -332,7 +305,7 @@ function MoodOption({
   );
 }
 
-function MoodHistory({ history }) {
+function MoodHistory({ history, moods }) {
   const normalizedHistory = useMemo(
     () =>
       history.map(
@@ -341,10 +314,10 @@ function MoodHistory({ history }) {
             resolveMoodValue(entry);
 
           const mood =
-            MOODS.find(
+            moods.find(
               (item) =>
                 item.value === value
-            ) || MOODS[2];
+            ) || moods[2];
 
           return {
             id:
@@ -363,7 +336,7 @@ function MoodHistory({ history }) {
           };
         }
       ),
-    [history]
+    [history, moods]
   );
 
   if (
@@ -472,6 +445,8 @@ function MoodHistory({ history }) {
                           entry.mood
                             .image
                         }
+                        key={entry.mood.image}
+                        onError={(event) => handleMoodImageError(event, entry.mood.fallbackImage)}
                         alt=""
                         aria-hidden="true"
                         draggable="false"
@@ -580,6 +555,8 @@ function MoodPageLoading() {
 
 function MoodPage() {
   const navigate = useNavigate();
+  const { gender } = useGender();
+  const moods = useMemo(() => getMoodOptions(gender), [gender]);
 
   const redirectTimerRef =
     useRef(null);
@@ -900,7 +877,7 @@ function MoodPage() {
                       role="group"
                       aria-label="Select your current mood"
                     >
-                      {MOODS.map(
+                      {moods.map(
                         (mood) => (
                           <MoodOption
                             key={
@@ -1009,6 +986,7 @@ function MoodPage() {
 
             <MoodHistory
               history={history}
+              moods={moods}
             />
           </div>
         </div>
