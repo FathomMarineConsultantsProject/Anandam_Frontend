@@ -18,11 +18,11 @@ import {
   WORK_REST_PROMPT_EVENT,
 } from "../../utils/reminderCoordinator";
 
-import veryLow from "../../assets/moodpage/Group 81.png";
-import low from "../../assets/moodpage/Group 82.png";
-import okay from "../../assets/moodpage/Group 83.png";
-import good from "../../assets/moodpage/Group 85.png";
-import great from "../../assets/moodpage/Group 86.png";
+import veryLow from "../../assets/moodpage/Group 81.gif";
+import low from "../../assets/moodpage/Group 82.gif";
+import okay from "../../assets/moodpage/Group 83.gif";
+import good from "../../assets/moodpage/Group 85.gif";
+import great from "../../assets/moodpage/Group 86.gif";
 
 import "../../styles/mood-prompt.css";
 

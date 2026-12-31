@@ -1,14 +1,14 @@
 // src/data/fullMoodData.js
 
 // ======================================================
-// MOOD FACES - FROM assets/moodpage
+// MOOD FACES - ANIMATED GIFS FROM assets/moodpage
 // ======================================================
 
-import moodVeryLow from "../assets/moodpage/Group 81.png";
-import moodLow from "../assets/moodpage/Group 82.png";
-import moodOkay from "../assets/moodpage/Group 83.png";
-import moodGood from "../assets/moodpage/Group 85.png";
-import moodGreat from "../assets/moodpage/Group 86.png";
+import moodVeryLow from "../assets/moodpage/Group 81.gif";
+import moodLow from "../assets/moodpage/Group 82.gif";
+import moodOkay from "../assets/moodpage/Group 83.gif";
+import moodGood from "../assets/moodpage/Group 85.gif";
+import moodGreat from "../assets/moodpage/Group 86.gif";
 
 // ======================================================
 // ENERGY - FROM assets/mood

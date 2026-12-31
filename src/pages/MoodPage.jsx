@@ -16,11 +16,11 @@ import cloverVector from "../assets/moodpage/Vector.png";
 import cloverVectorOne from "../assets/moodpage/Vector (1).png";
 import cloverVectorTwo from "../assets/moodpage/Vector (2).png";
 
-import veryLowMoodImage from "../assets/moodpage/Group 81.png";
-import lowMoodImage from "../assets/moodpage/Group 82.png";
-import okayMoodImage from "../assets/moodpage/Group 83.png";
-import goodMoodImage from "../assets/moodpage/Group 85.png";
-import greatMoodImage from "../assets/moodpage/Group 86.png";
+import veryLowMoodImage from "../assets/moodpage/Group 81.gif";
+import lowMoodImage from "../assets/moodpage/Group 82.gif";
+import okayMoodImage from "../assets/moodpage/Group 83.gif";
+import goodMoodImage from "../assets/moodpage/Group 85.gif";
+import greatMoodImage from "../assets/moodpage/Group 86.gif";
 
 import "../styles/mood.css";
 
